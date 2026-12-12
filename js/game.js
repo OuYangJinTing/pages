@@ -76,7 +76,9 @@ export class Game {
       if (e.repeat) return;
       this.keys.add(e.code);
       if (e.code === 'Enter') {
-        if (this.state === 'racing' || this.state === 'finished' || this.state === 'paused' || this.state === 'countdown') {
+        if (this.state === 'menu' && !this.helpMode) {
+          this.start();
+        } else if (this.state === 'racing' || this.state === 'finished' || this.state === 'paused' || this.state === 'countdown') {
           this.restart();
         }
       }
@@ -119,15 +121,22 @@ export class Game {
     this._clearMessages();
     document.getElementById('results').classList.add('hidden');
     document.getElementById('pause').classList.add('hidden');
-    document.getElementById('menu').classList.add('hidden');
-    document.getElementById('hud').classList.remove('hidden');
-    this.state = 'countdown';
-    this.countdownT = 3.4;
+    document.getElementById('countdown').classList.add('hidden');
+    document.getElementById('wrongway').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    // 回到准备界面：由玩家点击「开始比赛」才进入倒计时
+    const btn = document.getElementById('start-btn');
+    btn.textContent = '开始比赛';
+    btn.onclick = () => this.start();
+    document.getElementById('menu').classList.remove('hidden');
+    this.state = 'menu';
     this.raceTime = 0;
     this._cdShown = null;
+    this.helpMode = false;
     this.scene3d.snapCamera(this.player);
-    this.audio.resume();
-    this.audio.startEngine();
+    this.audio.stopEngine();
+    this.audio.setDrift(false);
+    this.audio.setBoost(false);
   }
 
   _toggleHelp() {
@@ -136,6 +145,9 @@ export class Game {
       this.helpMode = false;
       document.getElementById('menu').classList.add('hidden');
       if (this.state === 'paused') this.state = this._pausedFrom || 'racing';
+      const btn = document.getElementById('start-btn');
+      btn.textContent = '开始比赛';
+      btn.onclick = () => this.start();
     } else {
       this.helpMode = true;
       if (this.state === 'racing' || this.state === 'countdown') {
@@ -238,7 +250,10 @@ export class Game {
           car.reset(pose.x, pose.y, pose.angle);
           r.flash = 1.2;
           r.waterTimer = 0;
-          if (!r.controller) this.showMessage('🛟 救援回到检查点', 'info', 1.4);
+          if (!r.controller) {
+            this.scene3d.snapCamera(r);
+            this.showMessage('🛟 救援回到检查点', 'info', 1.4);
+          }
         }
         continue;
       }
@@ -251,12 +266,17 @@ export class Game {
       } else {
         input = this._playerInput();
       }
+      if (r.progress.finished) {
+        // 已跑完预定圈数：刹车滑停，不再绕圈
+        input = { throttle: 0, brake: car.speed > 40 ? 1 : 0, steer: 0, drift: 0, boost: 0 };
+      }
       r.input = input;
 
       // R 键手动重置（仅玩家）
       if (!r.controller && this.keys.has('KeyR')) {
         const pose = r.progress.respawnPose();
         car.reset(pose.x, pose.y, pose.angle);
+        this.scene3d.snapCamera(r);
         r.flash = 0.8;
         this.keys.delete('KeyR');
         continue;

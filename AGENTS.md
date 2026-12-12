@@ -18,5 +18,6 @@
 ## 注意事项
 
 - 修改 `car.js` 的 TUNE 或 `track.js` 的速度曲线模型时保持同步：AI 速度曲线依赖转向角速度约束（OMEGA ≈ TURN_RATE × 0.88）。
+- 追逐相机：位置由「平滑朝向向量」确定性计算（camFwd），不要改回对位置做指数平滑 —— 高速时滞后量 = 速度/平滑率，会把设计俯角（约 30°）拉成几乎平视。重生/重置时调用 `snapCamera` 避免相机飞越。
 - 不要在 Three.js 材质上每帧设置 `needsUpdate = true`（触发 shader 重编译，会崩 GPU 进程）。粒子精灵构造时就带 map，之后只换 uniform。
 - `addRacerMeshes` 会在重开局时重复调用，新增 racer 网格前必须先清理旧模型。

@@ -523,14 +523,15 @@ export class Scene3D {
     this.camera = new THREE.PerspectiveCamera(62, 1, 1, 6000);
     this.camPos = new THREE.Vector3();
     this.camLook = new THREE.Vector3();
+    this.camFwd = { x: 1, z: 0 }; // 平滑朝向：位置精确跟随，朝向滞后产生转向/漂移摆动
     this.fov = 62;
     this.shake = 0;
     // 追逐相机调参（可运行时调整）
     this.camTuning = {
-      distBase: 38, distSpeed: 0.010,
-      heightBase: 16, heightSpeed: 0.0035,
-      lookAhead: 32, lookY: 5,
-      lateral: 5.5, // 横向偏移，形成 3/4 后视角，看清自行车侧面
+      distBase: 58, distSpeed: 0.010,
+      heightBase: 33, heightSpeed: 0.007,
+      lookAhead: 30, lookY: 6,
+      lateral: 2, // 小横向偏移，近似正后方的背身视角
     };
 
     // 灯光
@@ -818,34 +819,29 @@ export class Scene3D {
       this.waterTex.offset.y += dt * 0.005;
     }
 
-    // 追逐相机
+    // 追逐相机：位置精确跟随（距离/俯角确定），朝向向量滞后平滑产生摆动
     if (playerRacer) {
       const car = playerRacer.car;
       const fx = Math.cos(car.angle), fz = Math.sin(car.angle);
       const speed = Math.abs(car.speed);
       const ct = this.camTuning;
+      // 平滑朝向向量追赶车身朝向（转向/漂移时滞后 → 相机向外摆动）
+      const rk = 1 - Math.exp(-5.5 * dt);
+      this.camFwd.x = lerp(this.camFwd.x, fx, rk);
+      this.camFwd.z = lerp(this.camFwd.z, fz, rk);
+      const fl = Math.hypot(this.camFwd.x, this.camFwd.z) || 1;
+      const ux = this.camFwd.x / fl, uz = this.camFwd.z / fl;
       const dist = ct.distBase + speed * ct.distSpeed;
       const height = ct.heightBase + speed * ct.heightSpeed;
-      // 横向偏移（右侧），让车呈 3/4 后视角
-      const lx = -fz * ct.lateral, lz = fx * ct.lateral;
-      const targetX = car.x - fx * dist + lx;
-      const targetZ = car.y - fz * dist + lz;
-      const targetY = height;
-      const k = 1 - Math.exp(-5.5 * dt);
-      this.camPos.x = lerp(this.camPos.x, targetX, k);
-      this.camPos.y = lerp(this.camPos.y, targetY, k);
-      this.camPos.z = lerp(this.camPos.z, targetZ, k);
+      const lx = -uz * ct.lateral, lz = ux * ct.lateral;
+      this.camPos.set(car.x - ux * dist + lx, height, car.y - uz * dist + lz);
       if (this.shake > 0) {
         this.camPos.x += (Math.random() - 0.5) * this.shake * 3;
         this.camPos.y += (Math.random() - 0.5) * this.shake * 2;
         this.shake = Math.max(0, this.shake - dt * 1.8);
       }
       this.camera.position.copy(this.camPos);
-      const lookX = car.x + fx * ct.lookAhead + lx * 0.6;
-      const lookZ = car.y + fz * ct.lookAhead + lz * 0.6;
-      this.camLook.x = lerp(this.camLook.x, lookX, k);
-      this.camLook.y = lerp(this.camLook.y, ct.lookY, k);
-      this.camLook.z = lerp(this.camLook.z, lookZ, k);
+      this.camLook.set(car.x + ux * ct.lookAhead + lx * 0.6, ct.lookY, car.y + uz * ct.lookAhead + lz * 0.6);
       this.camera.lookAt(this.camLook);
       // 漂移侧倾
       const roll = car.drifting ? -car.steer * 0.06 : 0;
@@ -864,8 +860,11 @@ export class Scene3D {
   snapCamera(playerRacer) {
     const car = playerRacer.car;
     const fx = Math.cos(car.angle), fz = Math.sin(car.angle);
-    this.camPos.set(car.x - fx * 36, 16, car.y - fz * 36);
-    this.camLook.set(car.x + fx * 34, 5, car.y + fz * 34);
+    const ct = this.camTuning;
+    this.camFwd.x = fx; this.camFwd.z = fz;
+    const lx = -fz * ct.lateral, lz = fx * ct.lateral;
+    this.camPos.set(car.x - fx * ct.distBase + lx, ct.heightBase, car.y - fz * ct.distBase + lz);
+    this.camLook.set(car.x + fx * ct.lookAhead + lx * 0.6, ct.lookY, car.y + fz * ct.lookAhead + lz * 0.6);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.camLook);
   }
