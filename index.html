@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鹈鹕环礁大奖赛 · Pelican Lagoon GP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-topleft">
+      <div class="hud-panel" id="time-panel">
+        <div class="time-row"><span class="label">本圈</span><span id="cur-lap-time">0:00.000</span></div>
+        <div class="time-row"><span class="label">上圈</span><span id="last-lap-time">--:--.---</span></div>
+        <div class="time-row"><span class="label">最快</span><span id="best-lap-time">--:--.---</span></div>
+      </div>
+    </div>
+    <div id="hud-topcenter">
+      <div id="lap-position">
+        <span id="position-badge">P4</span>
+        <span id="lap-counter">第 1/3 圈</span>
+      </div>
+      <div id="gate-dots"></div>
+    </div>
+    <div id="hud-topright">
+      <canvas id="minimap" width="220" height="160"></canvas>
+    </div>
+    <div id="hud-bottomleft">
+      <div id="speedo"><span id="speed-value">0</span><span class="unit">km/h</span></div>
+    </div>
+    <div id="hud-bottomright">
+      <div id="nitro-wrap">
+        <div id="nitro-label">氮气</div>
+        <div id="nitro-bar"><div id="nitro-fill"></div></div>
+      </div>
+    </div>
+    <div id="hud-keys-hint">H 帮助 · R 重置 · Enter 重新开局</div>
+    <div id="message-center"></div>
+    <div id="wrongway" class="hidden">⚠ 逆行！请掉头 ⚠</div>
+  </div>
+
+  <!-- 倒计时 -->
+  <div id="countdown" class="hidden"></div>
+
+  <!-- 主菜单 / 操作说明 -->
+  <div id="menu" class="overlay">
+    <div class="menu-card">
+      <h1>🪶 鹈鹕环礁大奖赛</h1>
+      <p class="subtitle">Pelican Lagoon GP — 骑自行车的鹈鹕，环礁堤道竞速</p>
+      <div class="instructions">
+        <h2>操作说明</h2>
+        <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>↑</kbd><kbd>W</kbd></span><span>加速</span></div>
+          <div class="key-row"><span class="keys"><kbd>↓</kbd><kbd>S</kbd></span><span>刹车 / 倒车</span></div>
+          <div class="key-row"><span class="keys"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></span><span>转向</span></div>
+          <div class="key-row"><span class="keys"><kbd>Shift</kbd></span><span>漂移（过弯按住，集氮气）</span></div>
+          <div class="key-row"><span class="keys"><kbd>空格</kbd></span><span>氮气冲刺（漂移集气后使用）</span></div>
+          <div class="key-row"><span class="keys"><kbd>R</kbd></span><span>回到最近检查点</span></div>
+          <div class="key-row"><span class="keys"><kbd>Enter</kbd></span><span>重新开局</span></div>
+          <div class="key-row"><span class="keys"><kbd>H</kbd></span><span>打开/关闭本说明</span></div>
+        </div>
+        <div class="rules-note">
+          <p>🏁 绕环礁赛道 <b>3 圈</b>，与 3 只 AI 鹈鹕同场竞技。</p>
+          <p>⚠️ 必须<b>按顺序通过全部检查点</b>，漏掉检查点过线<b>不计圈</b>！抄近路横穿泻湖会落水，被救援回检查点。</p>
+          <p>💨 漂移可积攒氮气；漂移足够久松开还能触发<b>小喷</b>。沙滩很慢，水是上不了岸的——别贪近路。</p>
+        </div>
+      </div>
+      <button id="start-btn">开始比赛</button>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div id="results" class="overlay hidden">
+    <div class="menu-card results-card">
+      <h1 id="results-title">🏁 完赛！</h1>
+      <div id="results-table"></div>
+      <div id="results-detail"></div>
+      <button id="restart-btn">重新开局 (Enter)</button>
+    </div>
+  </div>
+
+  <!-- 暂停 -->
+  <div id="pause" class="overlay hidden">
+    <div class="menu-card">
+      <h1>⏸ 暂停</h1>
+      <p>按 Esc 继续 · Enter 重新开局</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
