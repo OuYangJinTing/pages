@@ -3,12 +3,12 @@
 import { clamp } from './util.js';
 
 export const TUNE = {
-  MAX_SPEED: 720,        // 路面极速
-  BOOST_MAX: 1030,       // 氮气极速
-  MINI_MAX: 880,         // 小喷极速
-  ACCEL: 580,            // 基础加速度
-  BOOST_ACCEL: 560,      // 氮气额外加速度
-  MINI_ACCEL: 420,       // 小喷额外加速度
+  MAX_SPEED: 576,        // 路面极速
+  BOOST_MAX: 824,       // 氮气极速
+  MINI_MAX: 704,         // 小喷极速
+  ACCEL: 464,            // 基础加速度
+  BOOST_ACCEL: 448,      // 氮气额外加速度
+  MINI_ACCEL: 336,       // 小喷额外加速度
   BRAKE: 950,
   REVERSE_MAX: 190,
   COAST_DRAG: 90,        // 松油门滑行阻力
@@ -16,7 +16,7 @@ export const TUNE = {
   GRIP_ROAD: 9.5,        // 侧向速度衰减速率（越大越抓地）
   GRIP_DRIFT: 1.55,      // 漂移时抓地
   GRIP_SAND: 7.0,
-  DRIFT_MIN_SPEED: 230,  // 起漂最低速度
+  DRIFT_MIN_SPEED: 184,  // 起漂最低速度
   DRIFT_TURN_MULT: 1.42, // 漂移转向加成
   DRIFT_DRAG: 130,       // 漂移额外阻力
   NITRO_MAX: 100,

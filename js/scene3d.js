@@ -241,6 +241,37 @@ function makeUmbrella(scale) {
   return g;
 }
 
+// ---------- 腿部 IK 辅助 ----------
+const _segDir = new THREE.Vector3();
+const _segUp = new THREE.Vector3(0, 1, 0);
+// 把单位长度圆柱摆到 a->b 之间
+function placeSegment(mesh, ax, ay, az, bx, by, bz) {
+  _segDir.set(bx - ax, by - ay, bz - az);
+  const len = _segDir.length() || 0.001;
+  mesh.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+  mesh.quaternion.setFromUnitVectors(_segUp, _segDir.normalize());
+  mesh.scale.set(1, len, 1);
+}
+// 平面二连杆 IK：返回膝盖位置（bendSign 控制膝盖弯折方向）
+function solveKnee(hx, hy, fx, fy, L1, L2, bendSign) {
+  const dx = fx - hx, dy = fy - hy;
+  let d = Math.hypot(dx, dy);
+  const maxD = (L1 + L2) * 0.999;
+  const minD = Math.abs(L1 - L2) + 0.05;
+  let cx = fx, cy = fy;
+  if (d > maxD) {
+    const t = maxD / d;
+    cx = hx + dx * t; cy = hy + dy * t; d = maxD;
+  } else if (d < minD) {
+    const t = minD / (d || 1);
+    cx = hx + dx * t; cy = hy + dy * t; d = minD;
+  }
+  const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+  const a = Math.acos(cosA);
+  const kneeAng = Math.atan2(cy - hy, cx - hx) + a * bendSign;
+  return { kx: hx + Math.cos(kneeAng) * L1, ky: hy + Math.sin(kneeAng) * L1, fx: cx, fy: cy };
+}
+
 // ---------- 鹈鹕自行车 3D 模型（朝 +x） ----------
 export function buildPelicanBike(frameColor) {
   const group = new THREE.Group();      // 位姿（ yaw ）
@@ -351,12 +382,39 @@ export function buildPelicanBike(frameColor) {
     wings.push({ pivot, side });
   }
 
-  // 翅膀以下的脚（踩踏板）
+  // 牙盘 + 曲柄 + 踏板（绕 z 轴旋转，每帧由 pedalPhase 驱动）
+  const crankCenter = { x: 0.5, y: 4.8 };
+  const crankR = 2.1;
+  const crank = new THREE.Group();
+  crank.position.set(crankCenter.x, crankCenter.y, 0);
+  lean.add(crank);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.3, 10), gray);
+  ring.rotation.x = Math.PI / 2;
+  crank.add(ring);
   for (const side of [-1, 1]) {
-    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.9, 5, 4), orange);
-    foot.scale.set(1.4, 0.7, 1);
-    foot.position.set(0.5, 6.4, side * 2.2);
-    lean.add(foot);
+    // 两臂相差 180°：side +1 在 +x，side -1 在 -x
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(crankR, 0.35, 0.3), dark);
+    arm.position.set(side * crankR / 2, 0, side * 1.4);
+    crank.add(arm);
+    const pedal = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.5, 5), dark);
+    pedal.rotation.x = Math.PI / 2;
+    pedal.position.set(side * crankR, 0, side * 2.1);
+    crank.add(pedal);
+  }
+
+  // 双腿：大腿 + 小腿 + 蹼足，每帧 IK 贴合踏板（单段长度 1，运行时拉伸）
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 1, 5), orange);
+    const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 1, 5), orange);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.85, 6, 4), orange);
+    foot.scale.set(1.7, 0.45, 1.15); // 扁平蹼足
+    lean.add(thigh); lean.add(shank); lean.add(foot);
+    legs.push({
+      side, thigh, shank, foot,
+      hipX: -0.8, hipY: 8.8, hipZ: side * 1.9,
+      L1: 3.0, L2: 3.4,
+    });
   }
 
   // 整体放大（卡丁车式存在感）
@@ -372,7 +430,7 @@ export function buildPelicanBike(frameColor) {
   shadow.position.y = 0.25;
   group.add(shadow);
 
-  return { group, lean, wheels, wings };
+  return { group, lean, wheels, wings, crank, crankCenter, crankR, legs };
 }
 
 // ---------- 3D 粒子（精灵池） ----------
@@ -797,6 +855,23 @@ export class Scene3D {
         // 漂移/冲刺时翅膀向外展开（抵消收拢角）
         const spread = (car.boosting || car.drifting) ? 0.25 : 0;
         w.pivot.rotation.y = w.side * (0.62 - spread);
+      }
+      // 踩踏：曲柄旋转 + 双腿 IK 跟随踏板
+      if (m.crank) {
+        const rho = -(car.pedalPhase || 0); // 曲柄角（与车轮同向感）
+        m.crank.rotation.z = rho;
+        for (const leg of m.legs) {
+          const ang = rho + (leg.side > 0 ? 0 : Math.PI);
+          const px = m.crankCenter.x + Math.cos(ang) * m.crankR;
+          const py = m.crankCenter.y + Math.sin(ang) * m.crankR;
+          const pz = leg.side * 2.1;
+          // 鸟类膝关节向后弯（bendSign -1）
+          const sol = solveKnee(leg.hipX, leg.hipY, px, py, leg.L1, leg.L2, -1);
+          const kz = (leg.hipZ + pz) / 2;
+          placeSegment(leg.thigh, leg.hipX, leg.hipY, leg.hipZ, sol.kx, sol.ky, kz);
+          placeSegment(leg.shank, sol.kx, sol.ky, kz, sol.fx, sol.fy, pz);
+          leg.foot.position.set(sol.fx, sol.fy + 0.45, pz);
+        }
       }
       // 重置闪烁
       if (m.racer.flash > 0) {

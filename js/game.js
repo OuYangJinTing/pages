@@ -96,7 +96,7 @@ export class Game {
     return {
       throttle: (k.has('ArrowUp') || k.has('KeyW')) ? 1 : 0,
       brake: (k.has('ArrowDown') || k.has('KeyS')) ? 1 : 0,
-      steer: left - right, // 左转为正
+      steer: right - left, // 平面角增大在屏幕上为右转，故左转为负
       drift: (k.has('ShiftLeft') || k.has('ShiftRight')) ? 1 : 0,
       boost: k.has('Space') || k.has('KeyJ') ? 1 : 0,
     };
@@ -286,7 +286,7 @@ export class Game {
       const px = car.x, py = car.y;
       car.step(dt, input, surface);
       car.surfaceType = q0.type;
-      car.pedalPhase = (car.pedalPhase || 0) + Math.abs(car.speed) * dt * 0.05;
+      car.pedalPhase = (car.pedalPhase || 0) + Math.abs(car.speed) * dt * 0.022;
 
       // 落水判定（宽限时间内可挣扎回来）
       if (q0.type === 'water') {
