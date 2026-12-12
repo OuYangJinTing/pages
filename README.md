@@ -2,6 +2,10 @@
 
 浏览器里的 3D 竞速小游戏：骑自行车的鹈鹕，在环礁堤道上漂移竞速。卡丁车式追尾视角，类似 QQ 飞车的玩法。
 
+## 🏁 在线试玩
+
+**https://ouyangjinting.github.io/pelican-racer/**
+
 ![类型](https://img.shields.io/badge/type-browser%20game-blue) ![依赖](https://img.shields.io/badge/runtime%20deps-zero-green)
 
 ## 运行
