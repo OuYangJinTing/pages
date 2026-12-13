@@ -4,7 +4,7 @@
 
 ## 🏁 在线试玩
 
-**https://ouyangjinting.github.io/pelican-rush/**
+**https://ouyangjinting.github.io/pages/pelican-rush/**
 
 ![鹈鹕竞速 3D](screenshot.png)
 

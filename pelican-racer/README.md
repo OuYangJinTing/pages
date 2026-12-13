@@ -4,7 +4,7 @@
 
 ## 🏁 在线试玩
 
-**https://ouyangjinting.github.io/pelican-racer/**
+**https://ouyangjinting.github.io/pages/pelican-racer/**
 
 ![类型](https://img.shields.io/badge/type-browser%20game-blue) ![依赖](https://img.shields.io/badge/runtime%20deps-zero-green)
 
