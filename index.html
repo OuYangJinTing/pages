@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鹈鹕游戏合集 · Pelican Pages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%230d2a3a'/%3E%3Ccircle cx='26' cy='24' r='12' fill='%23f8f4ea'/%3E%3Cpath d='M34 20 L60 25 L60 31 L34 30 Z' fill='%23ff9b34'/%3E%3C/svg%3E">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #06121d 0%, #0d2a3a 55%, #0e3a4d 100%);
+    color: #e8f0f4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px;
+  }
+  header { text-align: center; margin-bottom: 48px; }
+  header h1 { font-size: 2.4rem; letter-spacing: 0.05em; margin-bottom: 10px; }
+  header p { color: #8fb2c4; font-size: 1rem; }
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 28px;
+    max-width: 900px;
+    width: 100%;
+  }
+  .card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: #41dcff;
+    box-shadow: 0 12px 40px rgba(65, 220, 255, 0.15);
+  }
+  .card .thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    background: #0a1e2c;
+  }
+  .card .thumb-placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: linear-gradient(135deg, #0e3a4d, #145a75);
+  }
+  .card .body { padding: 20px 22px 24px; }
+  .card h2 { font-size: 1.25rem; margin-bottom: 8px; }
+  .card h2 .en { color: #6f93a8; font-size: 0.85rem; font-weight: normal; margin-left: 8px; }
+  .card p { color: #9dbccb; font-size: 0.92rem; line-height: 1.6; }
+  .card .tags { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(65, 220, 255, 0.12);
+    color: #41dcff;
+    border: 1px solid rgba(65, 220, 255, 0.25);
+  }
+  footer { margin-top: 56px; color: #5d7f92; font-size: 0.85rem; }
+  footer a { color: #7fa8bc; text-decoration: none; }
+  footer a:hover { color: #41dcff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐦 鹈鹕游戏合集</h1>
+  <p>浏览器里的 3D 鹈鹕竞速小游戏 · 点开即玩</p>
+</header>
+
+<div class="games">
+  <a class="card" href="pelican-rush/">
+    <img class="thumb" src="pelican-rush/screenshot.png" alt="鹈鹕竞速 3D 截图">
+    <div class="body">
+      <h2>鹈鹕竞速<span class="en">Pelican Rush</span></h2>
+      <p>3D 第三人称竞速：骑自行车的鹈鹕在海岸环道漂移、喷氮，与三位 AI 车手跑 3 圈。单文件实现，街机手感。</p>
+      <div class="tags">
+        <span class="tag">Three.js</span>
+        <span class="tag">单文件</span>
+        <span class="tag">漂移 + 氮气</span>
+      </div>
+    </div>
+  </a>
+
+  <a class="card" href="pelican-racer/">
+    <div class="thumb-placeholder">🏝️</div>
+    <div class="body">
+      <h2>鹈鹕环礁大奖赛<span class="en">Pelican Lagoon GP</span></h2>
+      <p>在环礁堤道上漂移竞速：10 道检查点按序触发，落水会被救援重置。物理与渲染分层，纯 ES Modules。</p>
+      <div class="tags">
+        <span class="tag">Three.js</span>
+        <span class="tag">环礁赛道</span>
+        <span class="tag">零依赖</span>
+      </div>
+    </div>
+  </a>
+</div>
+
+<footer>
+  <a href="https://github.com/OuYangJinTing/pages">GitHub</a>
+</footer>
+</body>
+</html>
