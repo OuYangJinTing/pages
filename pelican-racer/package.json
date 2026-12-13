@@ -1,0 +1,10 @@
+{
+  "name": "pelican-racer",
+  "version": "1.0.0",
+  "description": "浏览器鹈鹕竞速小游戏 - Pelican Lagoon Grand Prix",
+  "type": "module",
+  "scripts": {
+    "test": "node test/test-logic.js",
+    "start": "python3 -m http.server 8321"
+  }
+}
