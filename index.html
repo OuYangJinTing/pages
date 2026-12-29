@@ -22,10 +22,13 @@
   header p { color: #8fb2c4; font-size: 1rem; }
   .games {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: 1fr;
     gap: 28px;
-    max-width: 960px;
+    max-width: 820px;
     width: 100%;
+  }
+  @media (min-width: 760px) {
+    .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .card {
     display: block;
@@ -83,6 +86,19 @@
 </header>
 
 <div class="games">
+  <a class="card" href="cubicle-quest/">
+    <img class="thumb" src="cubicle-quest/thumb.png" alt="打工大富翁：掷骰子走完打工人的一天">
+    <div class="body">
+      <h2>打工大富翁<span class="en">Cubicle Quest</span></h2>
+      <p>上班就像掷骰子：选工位，掷骰子走完 20 格打工人的一天——摸鱼、抓包、喝奶茶、二选一，走到「下班」看你是哪种打工命格。</p>
+      <div class="tags">
+        <span class="tag">掷骰子</span>
+        <span class="tag">6 种命格</span>
+        <span class="tag">单文件</span>
+      </div>
+    </div>
+  </a>
+
   <a class="card" href="mood-gacha/">
     <img class="thumb" src="mood-gacha/cover.png" alt="情绪扭蛋机 3:4 分享卡" style="object-position:center 3%">
     <div class="body">
