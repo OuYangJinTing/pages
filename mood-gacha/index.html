@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>情绪扭蛋机 · 长按 5 秒，扭出你的今日精神状态</title>
+<meta name="description" content="选一个今天的烦恼，长按扭蛋机 5 秒，扭出一颗专属于你的情绪糖和今日精神状态。6 款扭蛋等你集齐，生成 3:4 分享卡，一键复制小红书文案。">
+<meta name="theme-color" content="#FF5A36">
+<link rel="canonical" href="https://ouyangjinting.github.io/pages/mood-gacha/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="情绪扭蛋机 · 长按 5 秒，扭出你的今日精神状态">
+<meta property="og:description" content="把今天的烦，扭成一颗情绪糖。6 种精神状态，测测你是哪一款？">
+<meta property="og:url" content="https://ouyangjinting.github.io/pages/mood-gacha/">
+<meta property="og:image" content="https://ouyangjinting.github.io/pages/mood-gacha/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23FFE07A' stroke='%23231A14' stroke-width='5'/%3E%3Cpath d='M5 36h54' stroke='%23231A14' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='3.6' fill='%23231A14'/%3E%3Ccircle cx='40' cy='24' r='3.6' fill='%23231A14'/%3E%3Cpath d='M25 29q7 7 14 0' fill='none' stroke='%23231A14' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#FFF6E4; --paper:#FFFDF7; --ink:#231A14; --ink-soft:#5F4C3D; --ink-faint:#9A8672;
+  --tomato:#FF5A36; --tomato-deep:#C23A1B; --tomato-ink:#8A2410; --butter:#FFE07A; --pink:#FFC4D3; --mint:#BDEBD3; --sky:#BFE3FF; --lilac:#D8C8FF; --peach:#FFD2B0;
+  --shadow:5px 6px 0 var(--ink);
+  --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+  --latin:"Arial Rounded MT Bold","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  font-family:var(--font); color:var(--ink); line-height:1.35;
+  background: var(--tomato) radial-gradient(rgba(255,246,228,.30) 2.4px, transparent 2.6px) 0 0 / 26px 26px;
+  min-height:100vh; min-height:100dvh;
+  display:flex; align-items:center; justify-content:center;
+}
+button{ font-family:inherit; color:inherit; }
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.app{
+  position:relative; width:100%; max-width:460px; margin:0 auto;
+  min-height:100vh; min-height:100dvh;
+  background:var(--cream) radial-gradient(rgba(35,26,20,.06) 1.5px, transparent 1.7px) 0 0 / 20px 20px;
+  display:flex; flex-direction:column;
+  overflow-x:hidden;
+}
+@media (min-width:720px) and (min-height:700px){
+  body{ padding:26px; }
+  .app{
+    width:430px; max-width:430px; height:min(880px, calc(100vh - 52px)); min-height:640px;
+    border:4px solid var(--ink); border-radius:40px;
+    box-shadow:14px 16px 0 var(--ink);
+    overflow-y:auto; overflow-x:hidden;
+  }
+}
+
+/* ---------- top bar ---------- */
+.topbar{ flex:none; display:flex; align-items:center; gap:9px; padding:calc(8px + env(safe-area-inset-top)) 18px 6px; min-height:56px; }
+.brand{ display:flex; align-items:center; gap:9px; }
+.brand-logo{ width:32px; height:32px; flex:none; display:block; }
+.brand-text{ display:flex; flex-direction:column; line-height:1.05; }
+.brand-text b{ font-size:17.5px; font-weight:900; letter-spacing:.02em; }
+.brand-text small{ font-family:var(--latin); font-size:8px; font-weight:800; letter-spacing:.17em; color:var(--ink-soft); margin-top:2px; }
+.sound-btn{ margin-left:auto; flex:none; width:44px; height:44px; border:2.5px solid var(--ink); border-radius:50%; background:var(--paper); box-shadow:2px 3px 0 var(--ink); display:grid; place-items:center; cursor:pointer; }
+.sound-btn svg{ width:21px; height:21px; display:block; }
+.sound-btn .ic-off{ display:none; }
+.sound-btn[aria-pressed="false"]{ background:var(--butter); }
+.sound-btn[aria-pressed="false"] .ic-on{ display:none; }
+.sound-btn[aria-pressed="false"] .ic-off{ display:block; }
+.sound-btn:active{ transform:translate(2px,3px); box-shadow:none; }
+.sound-btn:focus-visible{ outline:3px solid var(--tomato-deep); outline-offset:3px; }
+
+/* ---------- screens ---------- */
+.screen{ display:none; flex-direction:column; flex:1 1 auto; min-height:0; padding:2px 18px calc(18px + env(safe-area-inset-bottom)); }
+.screen.is-active{ display:flex; animation:screenIn .26s ease-out both; }
+@keyframes screenIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+
+/* ---------- pick ---------- */
+.ref-banner{ flex:none; display:flex; align-items:center; gap:8px; background:var(--butter); border:2.5px solid var(--ink); border-radius:15px; padding:2px 2px 2px 12px; margin:2px 0 6px; box-shadow:3px 4px 0 var(--ink); }
+.ref-banner[hidden]{ display:none; }
+.ref-banner p{ flex:1; font-size:12px; line-height:1.45; font-weight:800; }
+.ref-banner b{ color:var(--tomato-ink); font-weight:900; }
+.ref-star{ font-size:14px; flex:none; }
+.ref-close{ flex:none; width:44px; height:44px; border:2px solid var(--ink); border-radius:50%; background:var(--paper); font-weight:900; font-size:18px; line-height:1; cursor:pointer; display:grid; place-items:center; padding:0; }
+.ref-close:active{ transform:translate(1px,2px); }
+.hero{ flex:none; padding:10px 2px 14px; margin-top:auto; position:relative; }
+.eyebrow{ font-family:var(--latin); font-size:10.5px; font-weight:800; letter-spacing:.16em; color:var(--tomato-deep); display:flex; align-items:center; gap:6px; }
+.hero h1{ margin-top:8px; font-size:clamp(28px, 8.5vw, 36px); line-height:1.18; font-weight:900; letter-spacing:-.01em; }
+.hl{ background:var(--butter); color:inherit; padding:0 .10em .02em; border-radius:7px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.hero-sub{ margin-top:10px; font-size:13px; line-height:1.58; color:var(--ink-soft); font-weight:600; }
+.hero-deco{ position:absolute; right:-2px; top:34px; width:74px; height:74px; transform:rotate(9deg); pointer-events:none; filter:drop-shadow(3px 4px 0 var(--ink)); }
+@media (max-width:379px){ .hero-deco{ width:62px; height:62px; top:38px; } .hero h1{ font-size:27px; } }
+.pick-card{ flex:none; background:var(--paper); border:3px solid var(--ink); border-radius:24px; box-shadow:var(--shadow); padding:13px 13px 8px; }
+.pick-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.step{ display:flex; align-items:center; gap:8px; font-weight:900; font-size:15px; }
+.step-num{ width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--cream); font-family:var(--latin); font-size:13px; display:grid; place-items:center; }
+.pick-hint{ font-size:11.5px; color:var(--ink-soft); font-weight:700; white-space:nowrap; }
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.chip{ appearance:none; -webkit-appearance:none; border:2.5px solid var(--ink); border-radius:16px; background:var(--tone, var(--butter)); box-shadow:3px 4px 0 var(--ink); padding:8px 10px; min-height:62px; display:flex; align-items:center; gap:9px; font-weight:900; font-size:18px; color:var(--ink); cursor:pointer; text-align:left; transition:transform .08s ease, box-shadow .08s ease; }
+.chip:active{ transform:translate(3px,4px); box-shadow:0 0 0 var(--ink); }
+.chip:focus-visible{ outline:3px solid var(--tomato-deep); outline-offset:3px; }
+.chip-icon{ width:36px; height:36px; flex:none; border:2px solid var(--ink); border-radius:11px; background:rgba(255,253,247,.62); display:grid; place-items:center; }
+.chip-icon svg{ width:22px; height:22px; display:block; }
+.chip .lbl{ white-space:nowrap; }
+.random-btn{ margin:10px auto 0; display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:44px; border:none; background:transparent; color:var(--ink-soft); font-size:13px; font-weight:800; cursor:pointer; text-decoration:underline; text-decoration-style:dashed; text-underline-offset:5px; text-decoration-thickness:1.5px; }
+.random-btn svg{ width:16px; height:16px; }
+.random-btn:focus-visible{ outline:3px solid var(--tomato-deep); border-radius:10px; }
+.collection{ flex:none; margin-top:auto; padding-top:12px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+#collectionPick{ margin-top:16px; }
+.collection-row{ display:flex; gap:9px; align-items:center; justify-content:center; }
+.cap-slot{ width:36px; height:36px; border-radius:50%; border:2px dashed rgba(35,26,20,.32); background:rgba(255,253,247,.45); display:grid; place-items:center; font-family:var(--latin); font-weight:900; font-size:12px; color:rgba(35,26,20,.4); }
+.cap-slot.is-on{ border:2.5px solid var(--ink); background:var(--slot,var(--butter)); box-shadow:2px 2px 0 var(--ink); color:var(--ink); }
+.cap-slot svg{ width:26px; height:26px; display:block; }
+.cap-slot.is-new{ animation:slotPop .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes slotPop{ from{ transform:scale(.4) rotate(-20deg); } to{ transform:scale(1) rotate(0); } }
+.collection-text{ font-size:12px; font-weight:800; color:var(--ink-soft); letter-spacing:.02em; text-align:center; }
+.pick-foot{ flex:none; margin-top:10px; margin-bottom:auto; text-align:center; font-size:11px; color:var(--ink-soft); font-weight:600; opacity:.85; }
+
+/* ---------- play ---------- */
+.play-top{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:2px; }
+.back-btn{ min-height:44px; padding:0 13px 0 9px; border:2.5px solid var(--ink); border-radius:999px; background:var(--paper); box-shadow:2px 3px 0 var(--ink); font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:4px; cursor:pointer; }
+.back-btn:active{ transform:translate(2px,3px); box-shadow:none; }
+.back-btn:focus-visible{ outline:3px solid var(--tomato-deep); outline-offset:3px; }
+.worry-tag{ transform:rotate(-2deg); background:var(--butter); border:2.5px solid var(--ink); border-radius:12px; padding:7px 12px; font-weight:800; font-size:13.5px; box-shadow:2px 3px 0 var(--ink); white-space:nowrap; }
+.worry-tag b{ color:var(--tomato-ink); font-weight:900; }
+.stage{ flex:1 1 auto; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; padding:20px 0 4px; }
+.stage-burst{ position:absolute; left:50%; top:50%; width:min(94%, 420px); aspect-ratio:1 / 1; transform:translate(-50%,-50%); pointer-events:none; z-index:0; }
+.stage-burst svg{ width:100%; height:100%; display:block; }
+.milestone{ position:absolute; top:2px; left:50%; transform:translateX(-50%) rotate(-1.5deg); z-index:3; background:var(--paper); border:2.5px solid var(--ink); border-radius:999px; padding:6px 15px; font-weight:900; font-size:13.5px; box-shadow:3px 4px 0 var(--ink); white-space:nowrap; pointer-events:none; }
+.milestone.pop{ animation:msPop .22s ease-out; }
+@keyframes msPop{ 0%{ transform:translateX(-50%) rotate(-1.5deg) scale(.86); } 60%{ transform:translateX(-50%) rotate(-1.5deg) scale(1.06); } 100%{ transform:translateX(-50%) rotate(-1.5deg) scale(1); } }
+.machine-btn{ position:relative; z-index:1; display:block; flex:none; padding:0; border:none; background:none; cursor:pointer;
+  width:min(88vw, 360px, calc((100vh - 260px) * .78)); width:min(88vw, 360px, calc((100dvh - 260px) * .78));
+  aspect-ratio:300 / 400; max-height:100%; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.machine-btn:focus-visible{ outline:3px solid var(--tomato-deep); outline-offset:6px; border-radius:24px; }
+.machine-inner{ position:absolute; inset:0; transform-origin:50% 92%; will-change:transform; }
+.machine-inner svg{ width:100%; height:100%; display:block; overflow:visible; filter:drop-shadow(7px 9px 0 var(--ink)); }
+.machine-inner text{ font-family:var(--font); }
+.knob-group{ transform-box:view-box; transform-origin:150px 287px; transform:rotate(var(--knob, 0deg)); }
+.knob-pulse{ transform-box:fill-box; transform-origin:center; animation:knobPulse 1.5s ease-out infinite; pointer-events:none; }
+@keyframes knobPulse{ 0%{ transform:scale(.84); opacity:.6; } 70%{ transform:scale(1.18); opacity:0; } 100%{ transform:scale(1.18); opacity:0; } }
+.machine-btn.is-holding .knob-pulse, .machine-btn.is-done .knob-pulse{ animation:none; opacity:0; }
+.ball{ transform-box:fill-box; transform-origin:center; }
+.machine-btn.is-holding .ball{ animation:ballJiggle .17s ease-in-out infinite alternate; animation-delay:var(--d, 0s); }
+@keyframes ballJiggle{ from{ transform:translateY(0) rotate(0deg); } to{ transform:translateY(-4px) rotate(14deg); } }
+.chute-cap{ opacity:0; transform-box:fill-box; transform-origin:50% 50%; }
+.machine-btn.is-done .chute-cap{ animation:dropOut .78s cubic-bezier(.22,1.4,.36,1) both; }
+@keyframes dropOut{ 0%{ opacity:0; transform:translateY(-24px) scale(.5) rotate(-16deg); } 55%{ opacity:1; transform:translateY(5px) scale(1.08) rotate(4deg); } 80%{ transform:translateY(-2px) scale(.98) rotate(-2deg); } 100%{ opacity:1; transform:translateY(0) scale(1) rotate(0deg); } }
+.knob-hint{ position:absolute; right:-2px; top:57%; transform:rotate(5deg); background:var(--paper); border:2.5px solid var(--ink); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:900; box-shadow:2px 3px 0 var(--ink); pointer-events:none; white-space:nowrap; transition:opacity .15s ease, transform .15s ease; }
+.knob-hint b{ color:var(--tomato-deep); }
+.machine-btn.is-holding .knob-hint, .machine-btn.is-done .knob-hint{ opacity:0; transform:translateY(4px) rotate(5deg) scale(.9); }
+.confetti{ position:absolute; left:50%; bottom:12%; width:0; height:0; pointer-events:none; z-index:4; }
+.confetti i{ position:absolute; left:0; top:0; width:var(--sz, 11px); height:var(--sz, 11px); border-radius:3px; background:var(--butter); animation:confettiFly .95s cubic-bezier(.15,.7,.3,1) both; }
+@keyframes confettiFly{ 0%{ transform:translate(-50%,-50%) scale(.3) rotate(0deg); opacity:1; } 70%{ opacity:1; } 100%{ transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)); opacity:0; } }
+.progress-wrap{ flex:none; padding-top:2px; }
+.progress-meta{ display:flex; justify-content:space-between; align-items:baseline; font-weight:900; font-size:13px; }
+.pct{ font-family:var(--latin); font-size:24px; font-variant-numeric:tabular-nums; }
+.bar{ margin-top:5px; height:18px; border:3px solid var(--ink); border-radius:999px; background:var(--paper); overflow:hidden; box-shadow:2px 3px 0 var(--ink); }
+.bar-fill{ height:100%; width:0%; background:repeating-linear-gradient(-45deg, var(--tomato) 0 10px, #FF7A57 10px 20px); border-radius:999px; }
+.play-hint{ margin-top:9px; text-align:center; font-size:11.5px; color:var(--ink-soft); font-weight:700; }
+
+/* ---------- result ---------- */
+.result-head{ flex:none; text-align:center; padding-top:2px; }
+.res-kicker{ font-size:11px; font-weight:900; letter-spacing:.12em; color:var(--tomato-deep); }
+.res-name{ margin-top:5px; font-size:clamp(26px, 8vw, 32px); font-weight:900; line-height:1.15; letter-spacing:-.01em; }
+.res-name:focus{ outline:none; }
+.res-tag{ margin-top:4px; font-size:13px; font-weight:700; color:var(--ink-soft); }
+.stat-mini-row{ display:flex; justify-content:center; gap:7px; margin-top:9px; flex-wrap:wrap; }
+.stat-mini{ border:2px solid var(--ink); border-radius:10px; padding:3px 9px; font-size:11.5px; font-weight:900; background:var(--butter); box-shadow:2px 2px 0 var(--ink); white-space:nowrap; }
+.stat-mini b{ font-family:var(--latin); font-size:13px; margin-right:3px; }
+.card-wrap{ position:relative; flex:none; align-self:center; width:min(66vw, 264px); margin:20px 0 0; }
+.card-img{ display:block; width:100%; height:auto; aspect-ratio:3 / 4; border:3px solid var(--ink); border-radius:18px; box-shadow:6px 7px 0 var(--ink); background:var(--paper); }
+.tape{ position:absolute; width:64px; height:20px; background:repeating-linear-gradient(90deg, var(--butter) 0 8px, #FFF3C4 8px 16px); border:2px solid var(--ink); z-index:2; }
+.tape-l{ left:-16px; top:-8px; transform:rotate(-28deg); }
+.tape-r{ right:-16px; top:-8px; transform:rotate(26deg); background:repeating-linear-gradient(90deg, var(--pink) 0 8px, #FFE0E8 8px 16px); }
+.helper{ flex:none; margin-top:10px; text-align:center; font-size:11.5px; font-weight:700; color:var(--ink-soft); }
+.btn{ appearance:none; -webkit-appearance:none; border:3px solid var(--ink); border-radius:16px; font-weight:900; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:4px 5px 0 var(--ink); transition:transform .08s ease, box-shadow .08s ease; }
+.btn:active{ transform:translate(4px,5px); box-shadow:0 0 0 var(--ink); }
+.btn:focus-visible{ outline:3px solid var(--tomato-deep); outline-offset:3px; }
+.btn svg{ width:19px; height:19px; flex:none; }
+.btn.primary{ flex:none; margin-top:11px; min-height:52px; background:var(--tomato-deep); color:#FFF6E4; }
+.btn.primary.flash{ background:var(--ink); }
+.btn-row{ flex:none; display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+.btn.secondary{ min-height:46px; font-size:14px; background:var(--paper); }
+.btn.secondary.butter{ background:var(--butter); }
+
+/* ---------- toast + fallback ---------- */
+.toast{ position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); background:var(--ink); color:var(--cream); border-radius:999px; padding:10px 18px; font-size:13px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease; z-index:70; max-width:88%; text-align:center; width:max-content; }
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+.copy-fallback{ position:absolute; inset:0; background:rgba(35,26,20,.55); display:flex; align-items:flex-end; justify-content:center; padding:14px; z-index:80; }
+.copy-fallback[hidden]{ display:none; }
+.copy-sheet{ width:100%; max-width:410px; background:var(--paper); border:3px solid var(--ink); border-radius:22px; box-shadow:6px 7px 0 var(--ink); padding:14px; }
+.copy-sheet p{ font-size:13px; font-weight:900; margin-bottom:8px; }
+.copy-sheet textarea{ width:100%; height:170px; border:2px solid var(--ink); border-radius:12px; padding:10px; font:13px/1.5 var(--font); background:var(--cream); color:var(--ink); resize:none; }
+.copy-sheet .row{ margin-top:10px; }
+.copy-sheet .btn{ width:100%; }
+
+@media (max-height:700px){
+  .hero{ padding-top:4px; padding-bottom:8px; }
+  .hero-sub{ margin-top:6px; }
+  .card-wrap{ width:min(50vw, 200px); margin-top:8px; }
+  .helper{ display:none; }
+  .btn.primary{ margin-top:8px; min-height:48px; }
+  .btn-row{ margin-top:8px; }
+  .collection{ padding-top:8px; gap:5px; }
+}
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important; }
+  .ball, .knob-pulse{ animation:none !important; }
+}
+</style>
+</head>
+<body data-phase="pick">
+<main class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#FFE07A" stroke="#231A14" stroke-width="2.6"/><path d="M4.5 22.5h31" stroke="#231A14" stroke-width="2.4"/><circle cx="14.5" cy="15.5" r="2" fill="#231A14"/><circle cx="25.5" cy="15.5" r="2" fill="#231A14"/><path d="M16 18.4q4 4.2 8 0" fill="none" stroke="#231A14" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text"><b>情绪扭蛋机</b><small>MOOD GACHA</small></span>
+    </div>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="音效已开启，点击静音">
+      <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#FF5A36" stroke="#231A14" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#231A14" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#231A14" opacity=".45" stroke="#231A14" stroke-width="2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#231A14" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <!-- ============ PICK ============ -->
+  <section class="screen is-active" id="screenPick" aria-labelledby="pickTitle">
+    <div class="ref-banner" id="refBanner" hidden>
+      <span class="ref-star" aria-hidden="true">✦</span>
+      <p id="refText"></p>
+      <button type="button" class="ref-close" id="refClose" aria-label="关闭分享提示">×</button>
+    </div>
+
+    <div class="hero">
+      <div class="eyebrow"><span>—</span> TODAY'S MOOD GACHA <span>—</span></div>
+      <h1 id="pickTitle">把今天的烦，<br>扭成<mark class="hl">一颗好心情</mark></h1>
+      <p class="hero-sub">选一个烦恼，长按扭蛋机 5 秒。<br>掉出一颗糖，还送你一张「精神状态」。</p>
+      <span class="hero-deco" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="62" r="52" fill="#FFC4D3" stroke="#231A14" stroke-width="4"/><circle cx="60" cy="58" r="36" fill="#FFE07A" stroke="#231A14" stroke-width="4"/><path d="M25 62h70" stroke="#231A14" stroke-width="4"/><circle cx="47" cy="46" r="4.5" fill="#231A14"/><circle cx="73" cy="46" r="4.5" fill="#231A14"/><path d="M50 52q10 10 20 0" fill="none" stroke="#231A14" stroke-width="4" stroke-linecap="round"/><path d="M92 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FF5A36" stroke="#231A14" stroke-width="3" stroke-linejoin="round"/></svg>
+      </span>
+    </div>
+
+    <div class="pick-card">
+      <div class="pick-head">
+        <span class="step"><span class="step-num">1</span> 选一个今日烦恼</span>
+        <span class="pick-hint">点一下，进去扭</span>
+      </div>
+      <div class="grid" id="chipGrid"></div>
+      <button type="button" class="random-btn" id="randomBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2c4.5 0 5.2 10 9.6 10H20M4 17h3.2c1.5 0 2.6-1.1 3.5-2.5M13.5 9.5C14.4 8 15.4 7 16.8 7H20M18 4.5L20 7l-2 2.5M18 14.5l2 2.5-2 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        不知道选哪个？随便扭一个
+      </button>
+    </div>
+
+    <div class="collection" id="collectionPick">
+      <div class="collection-row" id="collectionPickRow"></div>
+      <div class="collection-text" id="collectionPickText"></div>
+    </div>
+    <p class="pick-foot">长按 5 秒 · 松手不扣进度 · 不用登录</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section class="screen" id="screenPlay" aria-labelledby="playTitle">
+    <div class="play-top">
+      <button type="button" class="back-btn" id="backBtn">← 换个烦恼</button>
+      <div class="worry-tag">今日烦恼 · <b id="worryLabel">—</b></div>
+    </div>
+    <h2 class="sr-only" id="playTitle">长按扭蛋机 5 秒</h2>
+
+    <div class="stage">
+      <div class="stage-burst" aria-hidden="true">
+        <svg viewBox="0 0 300 300"><path d="M150.0 4.0 L172.0 39.2 L205.9 15.1 L212.8 56.0 L253.2 46.8 L244.0 87.2 L284.9 94.1 L260.8 128.0 L296.0 150.0 L260.8 172.0 L284.9 205.9 L244.0 212.8 L253.2 253.2 L212.8 244.0 L205.9 284.9 L172.0 260.8 L150.0 296.0 L128.0 260.8 L94.1 284.9 L87.2 244.0 L46.8 253.2 L56.0 212.8 L15.1 205.9 L39.2 172.0 L4.0 150.0 L39.2 128.0 L15.1 94.1 L56.0 87.2 L46.8 46.8 L87.2 56.0 L94.1 15.1 L128.0 39.2 Z" fill="#FFE3A0" opacity=".62"/></svg>
+      </div>
+      <div class="milestone" id="milestone" role="status" aria-live="off">按住不放，开始扭</div>
+      <button type="button" class="machine-btn" id="machine" aria-label="长按扭蛋机 5 秒，键盘可按住空格或回车">
+        <div class="machine-inner" id="machineInner">
+          <svg viewBox="0 0 300 400" aria-hidden="true" focusable="false">
+            <defs><clipPath id="globeClip"><circle cx="150" cy="120" r="76"/></clipPath></defs>
+            <!-- base -->
+            <rect x="36" y="334" width="228" height="46" rx="17" fill="#FFE07A" stroke="#231A14" stroke-width="5"/>
+            <rect x="96" y="343" width="108" height="28" rx="10" fill="#231A14"/>
+            <!-- globe -->
+            <circle cx="150" cy="120" r="76" fill="#FFFDF7" stroke="#231A14" stroke-width="5"/>
+            <g clip-path="url(#globeClip)">
+              <g class="ball" style="--d:0s"><circle cx="108" cy="140" r="17" fill="#FFE07A" stroke="#231A14" stroke-width="3.5"/><path d="M93 140h30" stroke="#231A14" stroke-width="3"/><circle cx="101" cy="131" r="3.4" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.05s"><circle cx="146" cy="124" r="18" fill="#FFC4D3" stroke="#231A14" stroke-width="3.5"/><path d="M130 124h32" stroke="#231A14" stroke-width="3"/><circle cx="138" cy="114" r="3.6" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.09s"><circle cx="184" cy="140" r="17" fill="#BDEBD3" stroke="#231A14" stroke-width="3.5"/><path d="M169 140h30" stroke="#231A14" stroke-width="3"/><circle cx="177" cy="131" r="3.4" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.13s"><circle cx="124" cy="161" r="16" fill="#BFE3FF" stroke="#231A14" stroke-width="3.5"/><path d="M110 161h28" stroke="#231A14" stroke-width="3"/><circle cx="117" cy="152" r="3.2" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.17s"><circle cx="164" cy="161" r="16" fill="#FFD2B0" stroke="#231A14" stroke-width="3.5"/><path d="M150 161h28" stroke="#231A14" stroke-width="3"/><circle cx="157" cy="152" r="3.2" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.21s"><circle cx="150" cy="96" r="15" fill="#D8C8FF" stroke="#231A14" stroke-width="3.5"/><path d="M137 96h26" stroke="#231A14" stroke-width="3"/><circle cx="143" cy="88" r="3" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.08s"><circle cx="108" cy="104" r="12" fill="#FF5A36" stroke="#231A14" stroke-width="3.5"/><path d="M98 104h20" stroke="#231A14" stroke-width="3"/><circle cx="103" cy="98" r="2.6" fill="#fff" opacity=".85"/></g>
+              <g class="ball" style="--d:.15s"><circle cx="190" cy="104" r="12" fill="#FFE07A" stroke="#231A14" stroke-width="3.5"/><path d="M180 104h20" stroke="#231A14" stroke-width="3"/><circle cx="185" cy="98" r="2.6" fill="#fff" opacity=".85"/></g>
+            </g>
+            <path d="M96 88 A 62 62 0 0 1 122 58" fill="none" stroke="#FFFDF7" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+            <circle cx="150" cy="120" r="76" fill="none" stroke="#231A14" stroke-width="5"/>
+            <!-- body -->
+            <rect x="48" y="178" width="204" height="162" rx="25" fill="#FF5A36" stroke="#231A14" stroke-width="5"/>
+            <text x="224" y="212" text-anchor="middle" font-size="17" fill="#FFF6E4">✦</text>
+            <text x="70" y="318" text-anchor="middle" font-size="13" fill="#FFF6E4" opacity=".9">✦</text>
+            <!-- label -->
+            <rect x="74" y="188" width="152" height="50" rx="13" fill="#FFFDF7" stroke="#231A14" stroke-width="4"/>
+            <text x="150" y="209" text-anchor="middle" font-size="20" font-weight="900" fill="#231A14">情绪扭蛋</text>
+            <text x="150" y="227" text-anchor="middle" font-size="8.5" font-weight="800" fill="#63503F" letter-spacing="2.2">MOOD GACHA · 5s</text>
+            <!-- knob -->
+            <g class="knob-group">
+              <circle cx="150" cy="287" r="34" fill="#FFE07A" stroke="#231A14" stroke-width="5"/>
+              <rect x="120" y="281" width="60" height="13" rx="6.5" fill="#FFFDF7" stroke="#231A14" stroke-width="4"/>
+              <circle cx="150" cy="287" r="9" fill="#FF5A36" stroke="#231A14" stroke-width="4"/>
+            </g>
+            <circle class="knob-pulse" cx="150" cy="287" r="42" fill="none" stroke="#231A14" stroke-width="2.5"/>
+            <!-- cap -->
+            <circle cx="150" cy="28" r="10" fill="#FF5A36" stroke="#231A14" stroke-width="4"/>
+            <rect x="118" y="34" width="64" height="30" rx="12" fill="#FFE07A" stroke="#231A14" stroke-width="5"/>
+            <!-- dropped capsule -->
+            <g class="chute-cap">
+              <circle cx="150" cy="382" r="17" fill="var(--cap, #FFD84D)" stroke="#231A14" stroke-width="4.5"/>
+              <path d="M134.5 382h31" stroke="#231A14" stroke-width="3.4"/>
+              <circle cx="143.5" cy="375" r="2.4" fill="#231A14"/><circle cx="156.5" cy="375" r="2.4" fill="#231A14"/>
+              <path d="M145 378q5 4 10 0" fill="none" stroke="#231A14" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <span class="knob-hint" id="knobHint"><b>↙</b> 长按我</span>
+        <span class="confetti" id="confetti" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta"><span>扭蛋进度</span><span class="pct" id="pct">0%</span></div>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="扭蛋进度"><div class="bar-fill" id="barFill"></div></div>
+      <p class="play-hint">按住不松手，松手也不扣进度 · 键盘按住空格也行</p>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="screenResult" aria-labelledby="resName">
+    <div class="result-head">
+      <div class="res-kicker">✦ 今日扭蛋已开出 ✦</div>
+      <h2 class="res-name" id="resName">—</h2>
+      <p class="res-tag" id="resTag">—</p>
+      <div class="stat-mini-row" id="statMini"></div>
+    </div>
+
+    <div class="card-wrap">
+      <span class="tape tape-l" aria-hidden="true"></span>
+      <span class="tape tape-r" aria-hidden="true"></span>
+      <img id="cardImg" class="card-img" alt="" width="1080" height="1440" decoding="async">
+    </div>
+    <p class="helper" id="helperText">长按卡片也能保存 · 文案里已备好话题</p>
+
+    <button type="button" class="btn primary" id="captionBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span id="captionBtnText">复制文案 · 去小红书发笔记</span>
+    </button>
+    <div class="btn-row">
+      <button type="button" class="btn secondary butter" id="saveBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        保存卡片
+      </button>
+      <button type="button" class="btn secondary" id="replayBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        再扭一颗
+      </button>
+    </div>
+
+    <div class="collection" id="collectionResult">
+      <div class="collection-row" id="collectionResultRow"></div>
+      <div class="collection-text" id="collectionResultText"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="copy-fallback" id="copyFallback" hidden>
+    <div class="copy-sheet">
+      <p>长按全选复制下面这段文案 👇</p>
+      <textarea id="copyFallbackText" readonly></textarea>
+      <div class="row"><button type="button" class="btn secondary" id="copyFallbackClose">关闭</button></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================
+     纯逻辑：浏览器 + node 通用（禁止 DOM 访问）
+     ============================================================ -->
+<script id="logic">
+const MG = (() => {
+  const HOLD_MS = 5000;
+  const STORE_KEY = 'mood-gacha:v1';
+
+  const INPUTS = [
+    { id: 'zaoba',  label: '早八',     flavor: '燕麦拿铁', icon: 'alarm',  tag: '#早八人',     tone: '#FFE07A' },
+    { id: 'jiaban', label: '加班',     flavor: '焦糖黑巧', icon: 'laptop', tag: '#打工人日常', tone: '#D8C8FF' },
+    { id: 'lunwen', label: '论文',     flavor: '海盐芝士', icon: 'book',   tag: '#论文人',     tone: '#BFE3FF' },
+    { id: 'yidu',   label: '已读不回', flavor: '薄荷苏打', icon: 'chat',   tag: '#已读不回',   tone: '#FFC4D3' },
+    { id: 'gaigao', label: '改稿',     flavor: '柠檬气泡', icon: 'pen',    tag: '#改稿人',     tone: '#FFD2B0' },
+    { id: 'zhouyi', label: '周一',     flavor: '冰美式',   icon: 'coffee', tag: '#周一综合症', tone: '#BDEBD3' }
+  ];
+
+  const PERSONAS = [
+    {
+      id: 'oneshot', no: 1, name: '闷声梭哈型', texture: '硬糖', color: '#FF6B4A', light: '#FFB8A8', burst: '#FFE07A',
+      tagline: '嘴上没事，手上使劲',
+      desc: ['不换气、不松手，一口气扭到底。', '你嘴上说随便，其实心里最有数。'],
+      yi: '一次做完', ji: '什么都自己扛',
+      blessing: '今天，把一件烦分给别人扛。'
+    },
+    {
+      id: 'rapid', no: 2, name: '急急国王型', texture: '跳跳糖', color: '#FFD84D', light: '#FFEFA8', burst: '#FFC4D3',
+      tagline: '手速比脑子还快',
+      desc: ['扭一下念一句，手速快到出残影。', '焦虑和行动力，共用一台发动机。'],
+      yi: '边吐槽边干活', ji: '睡前复盘十遍',
+      blessing: '今天，允许自己边念边做。'
+    },
+    {
+      id: 'comeback', no: 3, name: '间歇努力型', texture: '夹心糖', color: '#8FE0B4', light: '#D3F3E3', burst: '#FFE07A',
+      tagline: '可以暂停，从不弃权',
+      desc: ['扭到一半去喝了口水，回来接着扭。', '你不是拖延，只是中场休息有点长。'],
+      yi: '理直气壮歇一会', ji: '骂自己拖延',
+      blessing: '今天，理直气壮地歇一会儿。'
+    },
+    {
+      id: 'tester', no: 4, name: '先试后买型', texture: '奶糖', color: '#9AD6FF', light: '#D6EEFF', burst: '#FFE07A',
+      tagline: '先试探，再全力',
+      desc: ['先轻轻戳一下，确认安全才肯用力。', '谨慎不是怂，是你的保护色。'],
+      yi: '先问清楚再答应', ji: '替别人紧张',
+      blessing: '今天，不用替所有人紧张。'
+    },
+    {
+      id: 'twostroke', no: 5, name: '两把收工型', texture: '牛轧糖', color: '#CDB9FF', light: '#E9DFFF', burst: '#FFE07A',
+      tagline: '能两把搞定，绝不三把',
+      desc: ['第一把热身，第二把收工。', '两步能做完的事，你绝不走第三步。'],
+      yi: '到点就收工', ji: '反复改第八版',
+      blessing: '今天，到点就收工。'
+    },
+    {
+      id: 'rhythm', no: 6, name: '松弛有度型', texture: '棉花糖', color: '#FFB7C9', light: '#FFDFE6', burst: '#FFE07A',
+      tagline: '不紧不慢，刚好扭完',
+      desc: ['不紧不慢，一下一下扭到底。', '别人赶进度，你有自己的时区。'],
+      yi: '按自己的节奏', ji: '被别人带节奏',
+      blessing: '今天，按自己的节奏来。'
+    }
+  ];
+
+  const STAT_META = [
+    { key: 'stress', label: '抗压值', color: '#FFE07A' },
+    { key: 'speed',  label: '手速值', color: '#FFC4D3' },
+    { key: 'chill',  label: '松弛值', color: '#BDEBD3' }
+  ];
+
+  // 每种人格的「标准动作」参数，用于预览、封面与测试
+  const SAMPLE = {
+    oneshot:  { pressCount: 1, firstHold: 5000, maxGap: 0,    longestHold: 5000, elapsed: 5000 },
+    rapid:    { pressCount: 9, firstHold: 560,  maxGap: 140,  longestHold: 780,  elapsed: 6100 },
+    comeback: { pressCount: 2, firstHold: 1600, maxGap: 2200, longestHold: 3400, elapsed: 7800 },
+    tester:   { pressCount: 2, firstHold: 220,  maxGap: 180,  longestHold: 4780, elapsed: 5380 },
+    twostroke:{ pressCount: 2, firstHold: 2300, maxGap: 420,  longestHold: 2700, elapsed: 5420 },
+    rhythm:   { pressCount: 4, firstHold: 1200, maxGap: 320,  longestHold: 1400, elapsed: 5900 }
+  };
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+  function inputById(id) { return INPUTS.find((i) => i.id === id) || null; }
+  function personaById(id) { return PERSONAS.find((p) => p.id === id) || null; }
+
+  // 由「长按的节奏」决定人格（有序规则，完全确定，6 种都可达）
+  function pickPersona(m) {
+    const n = Math.max(0, Math.floor(num(m && m.pressCount)));
+    const first = num(m && m.firstHold);
+    const gap = num(m && m.maxGap);
+    if (n <= 1) return 'oneshot';        // 一口气按到底
+    if (n >= 7) return 'rapid';          // 疯狂连点
+    if (gap >= 1500) return 'comeback';  // 中途歇了口气
+    if (first <= 350) return 'tester';   // 先轻轻试探了一下
+    if (n === 2) return 'twostroke';     // 两把收工
+    return 'rhythm';                     // 3–6 次，节奏稳定
+  }
+
+  function computeStats(m) {
+    const n = Math.max(0, Math.floor(num(m && m.pressCount)));
+    const longest = num(m && m.longestHold);
+    const gap = num(m && m.maxGap);
+    return {
+      stress: Math.round(clamp(40 + 60 * Math.min(1, longest / 4000), 0, 100)),
+      speed:  Math.round(clamp(30 + 70 * Math.min(1, n / 10), 0, 100)),
+      chill:  Math.round(clamp(35 + 65 * Math.min(1, gap / 2500), 0, 100))
+    };
+  }
+
+  function candyName(inputId, personaId) {
+    const i = inputById(inputId), p = personaById(personaId);
+    return i && p ? i.flavor + p.texture : '';
+  }
+
+  function buildCaption({ inputId, personaId, metrics, url }) {
+    const i = inputById(inputId), p = personaById(personaId);
+    if (!i || !p) return '';
+    const st = computeStats(metrics || SAMPLE[personaId]);
+    return [
+      '我把今天的「' + i.label + '」扭成了一颗「' + candyName(inputId, personaId) + '」🍬',
+      '今日精神状态：' + p.name + ' · ' + p.texture + '系',
+      '抗压 ' + st.stress + '%｜手速 ' + st.speed + '%｜松弛 ' + st.chill + '%',
+      '今日宜：' + p.yi + ' · 忌：' + p.ji,
+      '',
+      '长按 5 秒，把你的烦也扭成一颗糖 👉 ' + url,
+      '#情绪扭蛋机 #解压小游戏 #精神状态 #治愈系 #松弛感 ' + i.tag
+    ].join('\n');
+  }
+
+  return { HOLD_MS, STORE_KEY, INPUTS, PERSONAS, STAT_META, SAMPLE, pickPersona, computeStats, candyName, buildCaption, inputById, personaById };
+})();
+if (typeof module === 'object' && module && module.exports) module.exports = MG;
+</script>
+
+<!-- ============================================================
+     界面 / 交互 / 音效 / Canvas 分享卡
+     ============================================================ -->
+<script>
+(() => {
+  'use strict';
+  const { HOLD_MS, STORE_KEY, INPUTS, PERSONAS, STAT_META, SAMPLE, pickPersona, computeStats, candyName, buildCaption, inputById, personaById } = MG;
+
+  const PUBLIC_URL = 'https://ouyangjinting.github.io/pages/mood-gacha/';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- storage ---------------- */
+  const store = (() => {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const d = raw ? JSON.parse(raw) : null;
+      const unlocked = Array.isArray(d && d.unlocked) ? d.unlocked.filter((id) => personaById(id)) : [];
+      return { unlocked: Array.from(new Set(unlocked)), muted: !!(d && d.muted) };
+    } catch (e) { return { unlocked: [], muted: false }; }
+  })();
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* private mode / file:// */ }
+  }
+
+  /* ---------------- base url / share url ---------------- */
+  function baseUrl() {
+    const h = location.hostname;
+    if (location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || !h) return PUBLIC_URL;
+    const p = location.pathname.replace(/index\.html$/, '');
+    return location.origin + (p.endsWith('/') ? p : p + '/');
+  }
+  function printUrl() {
+    return baseUrl().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  }
+
+  /* ---------------- dom ---------------- */
+  const el = {
+    app: $('#app'), soundBtn: $('#soundBtn'),
+    pick: $('#screenPick'), play: $('#screenPlay'), result: $('#screenResult'),
+    refBanner: $('#refBanner'), refText: $('#refText'), refClose: $('#refClose'),
+    chipGrid: $('#chipGrid'), randomBtn: $('#randomBtn'),
+    collectionPickRow: $('#collectionPickRow'), collectionPickText: $('#collectionPickText'),
+    collectionResultRow: $('#collectionResultRow'), collectionResultText: $('#collectionResultText'),
+    backBtn: $('#backBtn'), worryLabel: $('#worryLabel'),
+    machine: $('#machine'), machineInner: $('#machineInner'),
+    milestone: $('#milestone'), pct: $('#pct'), bar: $('#bar'), barFill: $('#barFill'),
+    resName: $('#resName'), resTag: $('#resTag'), statMini: $('#statMini'), cardImg: $('#cardImg'),
+    captionBtn: $('#captionBtn'), captionBtnText: $('#captionBtnText'), saveBtn: $('#saveBtn'), replayBtn: $('#replayBtn'),
+    toast: $('#toast'), copyFallback: $('#copyFallback'), copyFallbackText: $('#copyFallbackText'), copyFallbackClose: $('#copyFallbackClose'),
+    confetti: $('#confetti')
+  };
+
+  /* ---------------- chip icons ---------------- */
+  const ICONS = {
+    alarm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 7.4L3.4 5.6M18.8 7.4l1.8-1.8M4.5 19.5h2M17.5 19.5h2" stroke="#231A14" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="12" cy="13" r="7" fill="#FFFDF7" stroke="#231A14" stroke-width="2.4"/><path d="M12 9.4V13l2.4 1.6" stroke="#231A14" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+    laptop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="10.5" rx="2" fill="#FFFDF7" stroke="#231A14" stroke-width="2.4"/><path d="M2.5 19h19l-1.6-2.2H4.1L2.5 19z" fill="#FF5A36" stroke="#231A14" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.4" fill="#FFFDF7" stroke="#231A14" stroke-width="2.4"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="#231A14" stroke-width="2" stroke-linecap="round"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-5.4L9 20.2v-3.7H5A2.5 2.5 0 0 1 2.5 14V7A2.5 2.5 0 0 1 5 4.5z" fill="#FFFDF7" stroke="#231A14" stroke-width="2.4" stroke-linejoin="round"/><circle cx="8" cy="10.5" r="1.25" fill="#231A14"/><circle cx="12" cy="10.5" r="1.25" fill="#231A14"/><circle cx="16" cy="10.5" r="1.25" fill="#231A14"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z" fill="#FFFDF7" stroke="#231A14" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.4 6.2l3.4 3.4" stroke="#231A14" stroke-width="2.2"/></svg>',
+    coffee: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h12V14a4.5 4.5 0 0 1-4.5 4.5H9A4.5 4.5 0 0 1 4.5 14V8.5z" fill="#FFFDF7" stroke="#231A14" stroke-width="2.4" stroke-linejoin="round"/><path d="M16.5 10h1.3a2.8 2.8 0 0 1 0 5.6h-1.3" fill="none" stroke="#231A14" stroke-width="2.4"/><path d="M8 3.2v2.6M12.5 3.2v2.6" stroke="#231A14" stroke-width="2.2" stroke-linecap="round"/></svg>'
+  };
+
+  /* ---------------- sound ---------------- */
+  let audioCtx = null, master = null;
+  function ensureAudio() {
+    if (store.muted) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        master = audioCtx.createGain();
+        master.gain.value = 0.9;
+        master.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, start, dur, type, vol, opts) {
+    const ac = ensureAudio(); if (!ac) return;
+    try {
+      const t0 = ac.currentTime + (start || 0);
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (opts && opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) { /* ignore */ }
+  }
+  function noise(start, dur, vol) {
+    const ac = ensureAudio(); if (!ac) return;
+    try {
+      const t0 = ac.currentTime + start;
+      const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const flt = ac.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 1100;
+      const g = ac.createGain(); g.gain.value = vol;
+      src.connect(flt); flt.connect(g); g.connect(master);
+      src.start(t0);
+    } catch (e) { /* ignore */ }
+  }
+  const sfx = {
+    press() { tone(170, 0, 0.09, 'sine', 0.16, { to: 92 }); },
+    release() { tone(235, 0, 0.08, 'sine', 0.06, { to: 320 }); },
+    tick() { tone(310, 0, 0.03, 'triangle', 0.035); },
+    step(i) { tone([440, 523.25, 587.33, 659.25, 783.99][i] || 660, 0, 0.13, 'triangle', 0.07); },
+    win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.075, 0.24, 'triangle', 0.105)); noise(0.26, 0.22, 0.05); },
+    pop() { tone(430, 0, 0.1, 'sine', 0.14, { to: 130 }); }
+  };
+  function haptic(pattern) {
+    try { if (navigator.vibrate && !store.muted) navigator.vibrate(pattern); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- collection ui ---------------- */
+  function capsuleMini(p) {
+    return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="19" r="14" fill="' + p.color + '" stroke="#231A14" stroke-width="2.6"/><path d="M6.5 21.5h27" stroke="#231A14" stroke-width="2.4"/><circle cx="15" cy="15.6" r="1.7" fill="#231A14"/><circle cx="25" cy="15.6" r="1.7" fill="#231A14"/><path d="M17 18.2q3 3 6 0" fill="none" stroke="#231A14" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  }
+  function renderCollection(newId) {
+    [[el.collectionPickRow, el.collectionPickText], [el.collectionResultRow, el.collectionResultText]].forEach(([row, txt]) => {
+      if (!row) return;
+      row.innerHTML = '';
+      PERSONAS.forEach((p) => {
+        const on = store.unlocked.includes(p.id);
+        const s = document.createElement('span');
+        s.className = 'cap-slot' + (on ? ' is-on' : '') + (on && p.id === newId ? ' is-new' : '');
+        s.dataset.persona = p.id;
+        if (on) {
+          s.style.setProperty('--slot', p.color);
+          s.innerHTML = capsuleMini(p);
+          s.title = p.name;
+          s.setAttribute('aria-label', p.name + '，已解锁');
+        } else {
+          s.textContent = '?';
+          s.title = '未解锁';
+          s.setAttribute('aria-label', '第 ' + p.no + ' 款，未解锁');
+        }
+        row.appendChild(s);
+      });
+      const n = store.unlocked.length;
+      txt.textContent = n >= 6 ? '图鉴 6/6 · 全部集齐，你是扭蛋机本机！' : '图鉴 ' + n + '/6 · 还差 ' + (6 - n) + ' 款';
+    });
+  }
+
+  /* ---------------- chips ---------------- */
+  function renderChips() {
+    el.chipGrid.innerHTML = INPUTS.map((i) =>
+      '<button type="button" class="chip" data-input="' + i.id + '" style="--tone:' + i.tone + '" aria-label="' + i.label + '，扭出一颗' + i.flavor + '味的糖">' +
+        '<span class="chip-icon" aria-hidden="true">' + (ICONS[i.icon] || '') + '</span><span class="lbl">' + i.label + '</span>' +
+      '</button>'
+    ).join('');
+  }
+
+  /* ---------------- toast ---------------- */
+  let toastTimer = 0;
+  function toast(msg, ms) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), ms || 2300);
+  }
+
+  /* =========================================================
+     Canvas 分享卡（1080 × 1440）
+     ========================================================= */
+  const INK = '#231A14', CREAM = '#FFF8EA', PAPER = '#FFFDF8', TOMATO = '#FF5A36', BUTTER = '#FFE07A', PINK = '#FFC4D3';
+  const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  const LATIN = '"Arial Rounded MT Bold","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+  const BODY_PATH = 'M120 36 C178 32 210 76 208 130 C206 184 170 224 120 224 C66 224 30 184 32 130 C34 74 64 38 120 36 Z';
+
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function hardBox(ctx, x, y, w, h, r, fill, stroke, lw, ox, oy) {
+    ctx.save(); rr(ctx, x + ox, y + oy, w, h, r); ctx.fillStyle = stroke; ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); ctx.restore();
+  }
+  function star4(ctx, cx, cy, r, rot, fill, stroke, lw) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI * 2 * i / 8 - Math.PI / 2;
+      const rad = i % 2 ? r * 0.34 : r;
+      const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+    ctx.restore();
+  }
+  function burst(ctx, cx, cy, R, r, n, rot, fill, stroke, lw) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = Math.PI * 2 * i / (n * 2);
+      const rad = i % 2 ? r : R;
+      const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke();
+    ctx.restore();
+  }
+  function setFont(ctx, weight, size, fam) { ctx.font = weight + ' ' + size + 'px ' + fam; }
+  function fitText(ctx, text, maxW, weight, size, fam) {
+    let s = size;
+    setFont(ctx, weight, s, fam);
+    while (ctx.measureText(text).width > maxW && s > 16) { s -= 1; setFont(ctx, weight, s, fam); }
+    return s;
+  }
+  function drawSpaced(ctx, text, x, y, gap, weight, size, align) {
+    setFont(ctx, weight || 800, size || 21, LATIN);
+    let total = 0;
+    for (const ch of text) total += ctx.measureText(ch).width + gap;
+    total -= gap;
+    let cur = align === 'left' ? x : x - total / 2;
+    const prev = ctx.textAlign; ctx.textAlign = 'left';
+    for (const ch of text) { ctx.fillText(ch, cur, y); cur += ctx.measureText(ch).width + gap; }
+    ctx.textAlign = prev;
+  }
+  function dateStr() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate());
+  }
+
+  // 胶囊小人（局部坐标 0..240，身体 32..208 × 36..224）
+  function drawCapsuleChar(ctx, cx, cy, s, p, shadow) {
+    ctx.save();
+    ctx.translate(cx - 120 * s, cy - 130 * s);
+    ctx.scale(s, s);
+    const body = new Path2D(BODY_PATH);
+    function silhouette() {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.ellipse(88, 226, 21, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(152, 226, 21, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(26, 136, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(214, 136, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fill(body);
+    }
+    if (shadow !== false) { ctx.save(); ctx.translate(7, 8); silhouette(); ctx.restore(); }
+    // 手脚
+    ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.fillStyle = p.color;
+    [[88, 226], [152, 226]].forEach(([fx, fy]) => { ctx.beginPath(); ctx.ellipse(fx, fy, 21, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    [26, 214].forEach((ax) => { ctx.beginPath(); ctx.arc(ax, 136, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    // 身体：下半浅色，上半主题色
+    ctx.fillStyle = p.light; ctx.fill(body);
+    ctx.save(); ctx.clip(body); ctx.fillStyle = p.color; ctx.fillRect(0, 0, 240, 152); ctx.restore();
+    // 胶囊接缝（微微下弯，贴住球面）
+    ctx.save(); ctx.clip(body);
+    ctx.beginPath();
+    ctx.moveTo(16, 143); ctx.quadraticCurveTo(120, 163, 224, 143);
+    ctx.lineTo(224, 161); ctx.quadraticCurveTo(120, 182, 16, 161);
+    ctx.closePath();
+    ctx.fillStyle = PAPER; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.arc(197, 158, 6, 0, Math.PI * 2); ctx.fillStyle = BUTTER; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+    ctx.restore();
+    ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke(body);
+    // 脸
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.ellipse(90, 104, 8.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(150, 104, 8.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(93.6, 99.5, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(153.6, 99.5, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.42)';
+    ctx.beginPath(); ctx.ellipse(64, 126, 13, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(176, 126, 13, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(101, 118); ctx.quadraticCurveTo(120, 148, 139, 118); ctx.closePath();
+    ctx.fillStyle = INK; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#FF8E8E'; ctx.beginPath(); ctx.ellipse(120, 133, 9, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.restore();
+  }
+  function miniCapsule(ctx, cx, cy, r, rot, color) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+    ctx.save(); ctx.translate(6, 8); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r + 3, 0); ctx.lineTo(r - 3, 0); ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.65)';
+    ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.42, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function makeCard(inputId, personaId, metrics) {
+    const input = inputById(inputId), p = personaById(personaId);
+    if (!input || !p) return '';
+    const m = metrics || SAMPLE[personaId];
+    const st = computeStats(m);
+    const candy = candyName(inputId, personaId);
+    const W = 1080, H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.textBaseline = 'alphabetic';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // 1) 番茄红底 + 波点
+    ctx.fillStyle = TOMATO; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,241,224,.30)';
+    for (let y = 26; y < H + 20; y += 34) {
+      for (let x = 26; x < W + 20; x += 34) {
+        ctx.beginPath();
+        ctx.arc(x + ((Math.round(y / 34) % 2) ? 17 : 0), y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 2) 奶油面板 + 硬阴影
+    ctx.fillStyle = INK; rr(ctx, 42, 44, 1020, 1380, 46); ctx.fill();
+    ctx.fillStyle = CREAM; rr(ctx, 30, 30, 1020, 1380, 46); ctx.fill();
+
+    // 3) 顶部品牌带（黄油色，裁剪到面板圆角内）
+    ctx.save();
+    rr(ctx, 30, 30, 1020, 1380, 46); ctx.clip();
+    ctx.fillStyle = BUTTER; ctx.fillRect(30, 30, 1020, 186);
+    ctx.fillStyle = 'rgba(35,26,20,.08)';
+    for (let y = 58; y < 200; y += 26) for (let x = 60; x < 1040; x += 26) { ctx.beginPath(); ctx.arc(x, y, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = INK; ctx.fillRect(30, 208, 1020, 8);
+    // 品牌字
+    ctx.fillStyle = INK; ctx.textAlign = 'left'; setFont(ctx, 900, 60, FONT);
+    ctx.fillText('情绪扭蛋机', 86, 120);
+    ctx.fillStyle = '#6A5443';
+    drawSpaced(ctx, 'MOOD GACHA · EST. 2026', 88, 156, 3, 800, 17, 'left');
+    // 右侧胶囊 + 今日扭蛋
+    star4(ctx, 690, 96, 22, 0.3, TOMATO, INK, 5);
+    hardBox(ctx, 724, 66, 276, 54, 27, PAPER, INK, 6, 0, 0);
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; setFont(ctx, 900, 26, FONT);
+    ctx.fillText('今日扭蛋 NO.' + String(p.no).padStart(2, '0'), 862, 102);
+    ctx.textAlign = 'right'; setFont(ctx, 800, 24, LATIN); ctx.fillStyle = INK;
+    ctx.fillText(dateStr(), 1000, 160);
+    ctx.restore();
+    // 4) 面板描边压在裁切之上
+    rr(ctx, 30, 30, 1020, 1380, 46); ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.stroke();
+
+    // 5) 小标题
+    const ky = 292;
+    ctx.textAlign = 'center';
+    drawSpaced(ctx, "TODAY'S MOOD CAPSULE", 540, ky, 5, 800, 21);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    [300, 780].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, ky - 7); ctx.lineTo(x + 118, ky - 7); ctx.stroke(); });
+    star4(ctx, 286, ky - 7, 9, 0, TOMATO, INK, 3);
+    star4(ctx, 794, ky - 7, 9, 0, TOMATO, INK, 3);
+
+    // 6) 大标题 + 荧光笔高亮
+    const pre = '把今天的烦，扭成了', post = '一颗糖';
+    setFont(ctx, 900, 58, FONT);
+    const wPre = ctx.measureText(pre).width, wPost = ctx.measureText(post).width;
+    const startX = (W - (wPre + wPost)) / 2, baseY = 382;
+    ctx.fillStyle = BUTTER; rr(ctx, startX + wPre - 12, baseY - 47, wPost + 24, 58, 15); ctx.fill();
+    ctx.fillStyle = INK; ctx.textAlign = 'left';
+    ctx.fillText(pre, startX, baseY);
+    ctx.fillText(post, startX + wPre, baseY);
+
+    // 7) 爆炸贴 + 胶囊小人
+    const mcX = 540, mcY = 592;
+    burst(ctx, mcX, mcY - 2, 164, 127, 16, -0.1, p.burst, INK, 7);
+    miniCapsule(ctx, 212, 606, 27, -0.32, BUTTER);
+    miniCapsule(ctx, 872, 600, 25, 0.36, PINK);
+    drawCapsuleChar(ctx, mcX, mcY + 2, 0.92, p);
+    star4(ctx, 246, 500, 22, 0.25, TOMATO, INK, 5);
+    star4(ctx, 838, 480, 18, 0.4, PAPER, INK, 5);
+    star4(ctx, 262, 700, 15, 0.1, BUTTER, INK, 4.5);
+    star4(ctx, 824, 712, 21, 0.3, TOMATO, INK, 5);
+    ctx.fillStyle = INK;
+    [[305, 462, 5], [782, 654, 4.5], [196, 668, 4.5], [856, 548, 4]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+
+    // 8) 结果票（轻微倾斜）
+    ctx.save();
+    ctx.translate(540, 840); ctx.rotate(-1.1 * Math.PI / 180); ctx.translate(-540, -840);
+    hardBox(ctx, 86, 770, 908, 138, 24, PAPER, INK, 7, 9, 11);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#6A5443'; setFont(ctx, 700, 25, FONT);
+    ctx.fillText('今日烦恼「' + input.label + '」→ 扭出一颗', 540, 822);
+    ctx.fillStyle = INK;
+    fitText(ctx, '「' + candy + '」', 800, 900, 56, FONT);
+    ctx.fillText('「' + candy + '」', 540, 886);
+    ctx.restore();
+
+    // 9) 精神状态
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6A5443'; setFont(ctx, 700, 25, FONT);
+    ctx.fillText('你的今日精神状态是', 540, 966);
+    ctx.fillStyle = INK;
+    fitText(ctx, '「' + p.name + '」· ' + p.texture + '系', 930, 900, 52, FONT);
+    ctx.fillText('「' + p.name + '」· ' + p.texture + '系', 540, 1022);
+    ctx.fillStyle = '#4A3A2E'; setFont(ctx, 600, 27, FONT);
+    ctx.fillText(p.desc[0], 540, 1066);
+    ctx.fillText(p.desc[1], 540, 1103);
+
+    // 10) 三个数值块（颜色顺序与页面一致：黄油 / 粉 / 薄荷）
+    const tileW = 276, gap = 24, total = tileW * 3 + gap * 2, sx = (W - total) / 2, ty = 1126, th = 104;
+    STAT_META.forEach((meta, i) => {
+      const x = sx + i * (tileW + gap);
+      hardBox(ctx, x, ty, tileW, th, 20, meta.color, INK, 6, 8, 9);
+      ctx.fillStyle = INK; ctx.textAlign = 'center';
+      setFont(ctx, 900, 46, LATIN);
+      ctx.fillText(st[meta.key] + '%', x + tileW / 2, ty + 60);
+      setFont(ctx, 800, 21, FONT);
+      ctx.fillText(meta.label, x + tileW / 2, ty + 90);
+    });
+
+    // 11) 页脚
+    ctx.fillStyle = INK;
+    fitText(ctx, '今日宜：' + p.yi + ' · 忌：' + p.ji, 940, 800, 26, FONT);
+    ctx.fillText('今日宜：' + p.yi + ' · 忌：' + p.ji, 540, 1276);
+    ctx.fillStyle = '#4A3A2E'; setFont(ctx, 600, 26, FONT);
+    ctx.fillText(p.blessing, 540, 1316);
+    ctx.fillStyle = '#6A5443'; setFont(ctx, 700, 20, FONT);
+    ctx.fillText('网页版 · ' + printUrl(), 540, 1350);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  /* =========================================================
+     游戏状态机
+     ========================================================= */
+  const MILESTONES = [
+    { at: 0,   text: '按住不放，开始扭' },
+    { at: 25,  text: '咔哒…咔哒…' },
+    { at: 50,  text: '咕噜咕噜…' },
+    { at: 75,  text: '快了，别松手！' },
+    { at: 90,  text: '就差一点点…' },
+    { at: 100, text: '啵——掉出来了！' }
+  ];
+  const SPRING_K = 180, SPRING_C = 14;
+
+  let phase = 'pick';
+  let current = null;
+  let round = null;
+  let result = null;
+
+  function setScreen(next) {
+    phase = next;
+    document.body.dataset.phase = next;
+    el.pick.classList.toggle('is-active', next === 'pick');
+    el.play.classList.toggle('is-active', next === 'play');
+    el.result.classList.toggle('is-active', next === 'result');
+  }
+
+  function hideBanner(clearUrl) {
+    el.refBanner.hidden = true;
+    if (clearUrl) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function initReferral() {
+    let fi = null, fp = null;
+    try {
+      const qp = new URLSearchParams(location.search);
+      fi = inputById(qp.get('from'));
+      fp = personaById(qp.get('p'));
+    } catch (e) { /* ignore */ }
+    if (fi && fp) {
+      el.refText.innerHTML = '有人把「<b>' + fi.label + '</b>」扭成了「<b>' + candyName(fi.id, fp.id) + '</b>」<br>轮到你了！';
+      el.refBanner.hidden = false;
+    } else {
+      el.refBanner.hidden = true;
+    }
+  }
+
+  function resetRound() {
+    round = {
+      pressCount: 0, firstHold: 0, maxGap: 0, longestHold: 0, curHold: 0, progress: 0,
+      holding: false, finished: false, startedAt: 0, releasedAt: 0, pressAt: 0, tickNext: 0,
+      elapsed: 0, lastMilestone: 0, lastPct: -1, s: 0, sv: 0
+    };
+    el.machine.classList.remove('is-holding', 'is-done');
+    el.machine.style.removeProperty('--cap');
+    el.app.style.setProperty('--knob', '0deg');
+    el.barFill.style.width = '0%';
+    el.pct.textContent = '0%';
+    el.bar.setAttribute('aria-valuenow', '0');
+    el.milestone.textContent = MILESTONES[0].text;
+    el.milestone.classList.remove('pop');
+    el.machineInner.style.transform = '';
+    el.confetti.innerHTML = '';
+  }
+
+  function startPlay(inputId) {
+    const input = inputById(inputId);
+    if (!input) return;
+    current = { inputId };
+    result = null;
+    hideBanner(false);
+    el.worryLabel.textContent = input.label;
+    resetRound();
+    setScreen('play');
+    window.scrollTo(0, 0);
+  }
+
+  function beginHold() {
+    if (phase !== 'play' || !round || round.finished || round.holding) return;
+    const now = performance.now();
+    if (!round.startedAt) round.startedAt = now;
+    if (round.releasedAt) {
+      const gap = now - round.releasedAt;
+      if (gap > round.maxGap) round.maxGap = gap;
+    }
+    round.pressCount += 1;
+    round.holding = true;
+    round.pressAt = now;
+    round.curHold = 0;
+    round.tickNext = now + 150;
+    el.machine.classList.add('is-holding');
+    sfx.press();
+  }
+
+  function endHold() {
+    if (!round || !round.holding) return;
+    const now = performance.now();
+    round.holding = false;
+    if (round.pressCount === 1) {
+      round.firstHold = Math.max(round.firstHold, round.curHold || Math.min(now - round.pressAt, 200));
+    }
+    round.releasedAt = now;
+    el.machine.classList.remove('is-holding');
+    if (!round.finished) sfx.release();
+  }
+
+  function setMilestone(m, idx) {
+    if (el.milestone.textContent === m.text) return;
+    el.milestone.textContent = m.text;
+    el.milestone.classList.remove('pop');
+    void el.milestone.offsetWidth;
+    el.milestone.classList.add('pop');
+    if (idx > 0 && idx < MILESTONES.length - 1) sfx.step(idx);
+  }
+
+  function burstConfetti(p) {
+    el.confetti.innerHTML = '';
+    if (reduceMotion) return;
+    const colors = [BUTTER, PINK, '#BDEBD3', '#BFE3FF', p.color, '#FF5A36'];
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const a = (-170 + (i / (n - 1)) * 160) * Math.PI / 180;
+      const dist = 66 + (i % 3) * 34;
+      const dx = Math.cos(a) * dist * 1.35;
+      const dy = Math.sin(a) * dist * 0.95 - 6;
+      const s = document.createElement('i');
+      s.style.setProperty('--dx', dx.toFixed(0) + 'px');
+      s.style.setProperty('--dy', dy.toFixed(0) + 'px');
+      s.style.setProperty('--rot', ((i * 53) % 240 - 120) + 'deg');
+      s.style.setProperty('--sz', (9 + (i % 3) * 2) + 'px');
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (i % 4) * 0.018 + 's';
+      el.confetti.appendChild(s);
+    }
+    setTimeout(() => { el.confetti.innerHTML = ''; }, 1200);
+  }
+
+  let finishTimer = 0;
+
+  function finishRound(now) {
+    if (!round || round.finished) return;
+    round.finished = true;
+    round.holding = false;
+    round.progress = HOLD_MS;
+    if (round.pressCount <= 1) {
+      round.pressCount = 1;
+      round.firstHold = HOLD_MS;
+      round.curHold = HOLD_MS;
+      round.longestHold = HOLD_MS;
+    }
+    round.elapsed = now - round.startedAt;
+    const metrics = {
+      pressCount: round.pressCount,
+      firstHold: Math.round(round.firstHold),
+      maxGap: Math.round(round.maxGap),
+      longestHold: Math.round(round.longestHold),
+      elapsed: Math.round(round.elapsed)
+    };
+    const personaId = pickPersona(metrics);
+    const p = personaById(personaId);
+    const inputId = current.inputId;
+    result = {
+      inputId,
+      personaId,
+      metrics,
+      stats: computeStats(metrics),
+      candy: candyName(inputId, personaId)
+    };
+    el.machine.classList.remove('is-holding');
+    el.machine.classList.add('is-done');
+    el.machine.style.setProperty('--cap', p.color);
+    el.barFill.style.width = '100%';
+    el.pct.textContent = '100%';
+    el.bar.setAttribute('aria-valuenow', '100');
+    setMilestone(MILESTONES[MILESTONES.length - 1], MILESTONES.length - 1);
+    burstConfetti(p);
+    sfx.win();
+    haptic([15, 30, 40]);
+
+    const isNew = !store.unlocked.includes(personaId);
+    if (isNew) { store.unlocked.push(personaId); saveStore(); }
+    result.isNew = isNew;
+
+    clearTimeout(finishTimer);
+    finishTimer = setTimeout(() => {
+      if (phase === 'play' && result) showResult();
+    }, reduceMotion ? 450 : 1100);
+  }
+
+  function showResult() {
+    if (!result) return;
+    const p = personaById(result.personaId), input = inputById(result.inputId);
+    el.resName.textContent = '「' + p.name + '」';
+    el.resTag.textContent = p.tagline + ' · ' + p.texture + '系';
+    el.statMini.innerHTML = STAT_META.map((m) =>
+      '<span class="stat-mini" style="background:' + m.color + '"><b>' + result.stats[m.key] + '%</b>' + m.label + '</span>'
+    ).join('');
+    el.captionBtnText.textContent = '复制文案 · 去小红书发笔记';
+    el.captionBtn.classList.remove('flash');
+
+    let url = '';
+    try { url = makeCard(result.inputId, result.personaId, result.metrics); }
+    catch (e) { console.error('card render failed', e); }
+    result.cardUrl = url;
+    el.cardImg.src = url;
+    el.cardImg.alt = '今日烦恼「' + input.label + '」扭出「' + result.candy + '」：你的精神状态是' + p.name + '（' + p.texture + '系），抗压 ' + result.stats.stress + '%、手速 ' + result.stats.speed + '%、松弛 ' + result.stats.chill + '%。' + p.tagline + '。';
+
+    renderCollection(result.isNew ? result.personaId : null);
+    setScreen('result');
+    window.scrollTo(0, 0);
+    try { el.resName.setAttribute('tabindex', '-1'); el.resName.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- play loop ---------------- */
+  let lastFrame = performance.now();
+  function frame(now) {
+    if (phase === 'play' && round) {
+      const raw = now - lastFrame;
+      if (round.holding && !round.finished) {
+        const dt = Math.min(raw, 200); // 计时用真实时间，低帧率也不卡死
+        round.progress = Math.min(HOLD_MS, round.progress + dt);
+        round.curHold += dt;
+        if (round.curHold > round.longestHold) round.longestHold = round.curHold;
+        if (now >= round.tickNext) { sfx.tick(); round.tickNext = now + 155; }
+        if (round.progress >= HOLD_MS) finishRound(now);
+      }
+      renderPlay(now, raw);
+    }
+    lastFrame = now;
+    requestAnimationFrame(frame);
+  }
+
+  function renderPlay(now, raw) {
+    if (!round) return;
+    const frac = round.progress / HOLD_MS;
+    const pct = Math.floor(frac * 100);
+    if (pct !== round.lastPct) {
+      round.lastPct = pct;
+      el.pct.textContent = pct + '%';
+      el.barFill.style.width = (frac * 100).toFixed(2) + '%';
+      el.bar.setAttribute('aria-valuenow', String(pct));
+    }
+    el.app.style.setProperty('--knob', (frac * 720).toFixed(1) + 'deg');
+
+    let mi = 0;
+    for (let i = 0; i < MILESTONES.length; i++) if (frac * 100 >= MILESTONES[i].at) mi = i;
+    if (mi !== round.lastMilestone) {
+      round.lastMilestone = mi;
+      setMilestone(MILESTONES[mi], mi);
+    }
+
+    // 弹簧形变 + 按住抖动
+    const target = round.holding ? 1 : 0;
+    const dtS = Math.min(raw, 34) / 1000;
+    round.sv += (SPRING_K * (target - round.s) - SPRING_C * round.sv) * dtS;
+    round.s += round.sv * dtS;
+    const s = round.s;
+    let tx = 0, rot = 0, sy = 1, sx = 1;
+    if (!reduceMotion) {
+      if (round.holding && !round.finished) { tx = Math.sin(now / 26) * 2.1; rot = Math.sin(now / 41) * 0.7; }
+      sy = 1 - 0.055 * s;
+      sx = 1 + 0.032 * s;
+    }
+    el.machineInner.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + (-2.5 * Math.max(0, s)).toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+  }
+
+  /* ---------------- copy / save ---------------- */
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* fall through */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) { /* ignore */ }
+      const ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      if (ok) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
+  function shareUrl() {
+    if (!result) return baseUrl();
+    return baseUrl() + '?from=' + encodeURIComponent(result.inputId) + '&p=' + encodeURIComponent(result.personaId);
+  }
+  function currentCaption() {
+    if (!result) return '';
+    return buildCaption({ inputId: result.inputId, personaId: result.personaId, metrics: result.metrics, url: shareUrl() });
+  }
+
+  let capFlashTimer = 0;
+  function flashCaptionButton() {
+    el.captionBtn.classList.add('flash');
+    el.captionBtnText.textContent = '已复制 ✓ 去小红书粘贴';
+    clearTimeout(capFlashTimer);
+    capFlashTimer = setTimeout(() => {
+      el.captionBtn.classList.remove('flash');
+      el.captionBtnText.textContent = '复制文案 · 去小红书发笔记';
+    }, 2000);
+  }
+  function openCopyFallback(text) {
+    el.copyFallbackText.value = text;
+    el.copyFallback.hidden = false;
+    setTimeout(() => {
+      try { el.copyFallbackText.focus(); el.copyFallbackText.select(); } catch (e) { /* ignore */ }
+    }, 40);
+  }
+
+  /* ---------------- events ---------------- */
+  el.chipGrid.addEventListener('click', (e) => {
+    const chip = e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    startPlay(chip.dataset.input);
+  });
+  el.randomBtn.addEventListener('click', () => {
+    const i = INPUTS[Math.floor(Math.random() * INPUTS.length)];
+    startPlay(i.id);
+  });
+  el.refClose.addEventListener('click', () => hideBanner(true));
+  el.backBtn.addEventListener('click', () => {
+    endHold();
+    round = null; current = null; result = null;
+    setScreen('pick');
+    renderCollection();
+    window.scrollTo(0, 0);
+  });
+
+  el.machine.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { el.machine.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    beginHold();
+  });
+  const onPointerEnd = () => endHold();
+  el.machine.addEventListener('pointerup', onPointerEnd);
+  el.machine.addEventListener('pointercancel', onPointerEnd);
+  el.machine.addEventListener('lostpointercapture', onPointerEnd);
+  el.machine.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.machine.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (e.repeat) return;
+      beginHold();
+    }
+  });
+  el.machine.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      endHold();
+    }
+  });
+  window.addEventListener('blur', onPointerEnd);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) onPointerEnd(); });
+
+  el.captionBtn.addEventListener('click', async () => {
+    if (!result) return;
+    const text = currentCaption();
+    const ok = await copyText(text);
+    if (ok) {
+      sfx.step(2);
+      flashCaptionButton();
+      toast('文案已复制！去小红书粘贴发笔记吧');
+    } else {
+      openCopyFallback(text);
+    }
+  });
+  el.saveBtn.addEventListener('click', () => {
+    if (!result || !result.cardUrl) { toast('卡片还没生成好，再试一次'); return; }
+    try {
+      const a = document.createElement('a');
+      a.href = result.cardUrl;
+      a.download = '情绪扭蛋机_' + inputById(result.inputId).label + '_' + result.candy + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      sfx.pop();
+      toast('卡片已保存！没弹出保存框？长按卡片也能存');
+    } catch (e) {
+      toast('保存失败，长按卡片也能存图');
+    }
+  });
+  el.replayBtn.addEventListener('click', () => {
+    result = null; current = null; round = null;
+    setScreen('pick');
+    renderCollection();
+    window.scrollTo(0, 0);
+  });
+  el.copyFallbackClose.addEventListener('click', () => { el.copyFallback.hidden = true; });
+
+  function renderSound() {
+    el.soundBtn.setAttribute('aria-pressed', store.muted ? 'false' : 'true');
+    el.soundBtn.setAttribute('aria-label', store.muted ? '音效已关闭，点击开启' : '音效已开启，点击静音');
+  }
+  el.soundBtn.addEventListener('click', () => {
+    store.muted = !store.muted;
+    saveStore();
+    renderSound();
+    if (!store.muted) { sfx.step(2); toast('音效已开启', 1300); }
+    else toast('已静音', 1300);
+  });
+
+  /* ---------------- init ---------------- */
+  renderChips();
+  renderSound();
+  renderCollection();
+  initReferral();
+  setScreen('pick');
+  requestAnimationFrame(frame);
+
+  /* ---------------- debug hooks ---------------- */
+  window.__debug = {
+    HOLD_MS, INPUTS, PERSONAS, STAT_META, SAMPLE,
+    pickPersona, computeStats, candyName, buildCaption, inputById, personaById,
+    state() {
+      return {
+        phase,
+        holding: !!(round && round.holding),
+        finished: !!(round && round.finished),
+        progress: round ? round.progress : 0,
+        pressCount: round ? round.pressCount : 0,
+        firstHold: round ? Math.round(round.firstHold) : 0,
+        maxGap: round ? Math.round(round.maxGap) : 0,
+        longestHold: round ? Math.round(round.longestHold) : 0,
+        elapsed: round ? Math.round(round.elapsed) : 0,
+        inputId: current ? current.inputId : null,
+        personaId: result ? result.personaId : null,
+        metrics: result ? result.metrics : null,
+        unlocked: store.unlocked.slice()
+      };
+    },
+    previewCard(inputId, personaId, metrics) {
+      return makeCard(inputId, personaId, metrics || SAMPLE[personaId]);
+    },
+    openResult(inputId, personaId) {
+      if (!inputById(inputId) || !personaById(personaId)) return;
+      current = { inputId };
+      result = { inputId, personaId, metrics: SAMPLE[personaId], stats: computeStats(SAMPLE[personaId]), candy: candyName(inputId, personaId), isNew: false };
+      showResult();
+    }
+  };
+})();
+</script>
+</body>
+</html>

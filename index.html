@@ -22,9 +22,9 @@
   header p { color: #8fb2c4; font-size: 1rem; }
   .games {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 28px;
-    max-width: 900px;
+    max-width: 960px;
     width: 100%;
   }
   .card {
@@ -60,7 +60,7 @@
   }
   .card .body { padding: 20px 22px 24px; }
   .card h2 { font-size: 1.25rem; margin-bottom: 8px; }
-  .card h2 .en { color: #6f93a8; font-size: 0.85rem; font-weight: normal; margin-left: 8px; }
+  .card h2 .en { color: #6f93a8; font-size: 0.85rem; font-weight: normal; margin-left: 8px; white-space: nowrap; }
   .card p { color: #9dbccb; font-size: 0.92rem; line-height: 1.6; }
   .card .tags { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
   .tag {
@@ -79,10 +79,23 @@
 <body>
 <header>
   <h1>🐦 鹈鹕游戏合集</h1>
-  <p>浏览器里的 3D 鹈鹕竞速小游戏 · 点开即玩</p>
+  <p>浏览器里的 3D 鹈鹕竞速与解压小游戏合集 · 点开即玩</p>
 </header>
 
 <div class="games">
+  <a class="card" href="mood-gacha/">
+    <img class="thumb" src="mood-gacha/cover.png" alt="情绪扭蛋机 3:4 分享卡" style="object-position:center 3%">
+    <div class="body">
+      <h2>情绪扭蛋机<span class="en">Mood Gacha</span></h2>
+      <p>选一个今天的烦恼，长按扭蛋机 5 秒，扭出一颗专属情绪糖和今日精神状态。6 款扭蛋等你集齐，3:4 分享卡 + 一键小红书文案。</p>
+      <div class="tags">
+        <span class="tag">解压小游戏</span>
+        <span class="tag">3:4 分享卡</span>
+        <span class="tag">单文件</span>
+      </div>
+    </div>
+  </a>
+
   <a class="card" href="pelican-rush/">
     <img class="thumb" src="pelican-rush/screenshot.png" alt="鹈鹕竞速 3D 截图">
     <div class="body">
@@ -99,7 +112,7 @@
   <a class="card" href="pelican-racer/">
     <div class="thumb-placeholder">🏝️</div>
     <div class="body">
-      <h2>鹈鹕环礁大奖赛<span class="en">Pelican Lagoon GP</span></h2>
+      <h2>鹈鹕环礁大奖赛<span class="en">Lagoon GP</span></h2>
       <p>在环礁堤道上漂移竞速：10 道检查点按序触发，落水会被救援重置。物理与渲染分层，纯 ES Modules。</p>
       <div class="tags">
         <span class="tag">Three.js</span>

@@ -1,6 +1,6 @@
 # 🐦 Pelican Pages
 
-浏览器里的 3D 鹈鹕竞速小游戏合集，通过 GitHub Pages 部署，点开即玩。
+浏览器里的 3D 鹈鹕竞速与解压小游戏合集，通过 GitHub Pages 部署，点开即玩。
 
 ## 🏁 在线试玩
 
@@ -10,22 +10,24 @@
 
 | 目录 | 游戏 | 说明 |
 | --- | --- | --- |
+| [`mood-gacha/`](mood-gacha/) | 情绪扭蛋机 · Mood Gacha | 选烦恼 → 长按 5 秒 → 开出情绪糖与今日精神状态；6 款扭蛋图鉴、3:4 分享卡、一键小红书文案 |
 | [`pelican-rush/`](pelican-rush/) | 鹈鹕竞速 · Pelican Rush | 3D 第三人称竞速，单文件 Three.js 实现，海岸环道漂移 + 氮气 |
 | [`pelican-racer/`](pelican-racer/) | 鹈鹕环礁大奖赛 · Pelican Lagoon GP | 环礁堤道竞速，物理/渲染分层，纯 ES Modules 零依赖 |
 
-两个子目录是各自独立的静态站点，直接被子路径访问，无需构建。
+各子目录是独立的静态站点，直接被子路径访问，无需构建。
 
 ## 本地运行
 
 ```bash
 python3 -m http.server 8000
-# 打开 http://localhost:8000           （合集首页）
-# 打开 http://localhost:8000/pelican-rush/
-# 打开 http://localhost:8000/pelican-racer/
+# 打开 http://localhost:8000                 （合集首页）
+# 打开 http://localhost:8000/mood-gacha/     （情绪扭蛋机）
+# 打开 http://localhost:8000/pelican-rush/   （鹈鹕竞速）
+# 打开 http://localhost:8000/pelican-racer/  （鹈鹕环礁大奖赛）
 ```
 
 > `pelican-racer` 使用 ES Modules，必须通过 http(s) 访问；
-> `pelican-rush` 是单文件版本，双击 `pelican-rush/index.html` 也能玩。
+> `pelican-rush`、`mood-gacha` 是单文件版本，双击各自的 `index.html` 也能玩。
 
 ## 历史
 
